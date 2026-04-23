@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formatador de Peças Jurídicas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0d0b;
+  --parchment: #f4efe4;
+  --cream: #faf8f3;
+  --gold: #9a7420;
+  --gold-light: #c9a03a;
+  --gold-dim: #7a5c10;
+  --rule: #c4b49a;
+  --accent: #1e3a5f;
+  --sidebar-bg: #181f2a;
+  --sidebar-mid: #1f2d3f;
+  --sidebar-light: #263548;
+  --muted: #7a6a52;
+  --text-dim: rgba(244,239,228,0.6);
+  --border-dim: rgba(196,180,154,0.18);
+  --border-mid: rgba(196,180,154,0.35);
+  --success: #1e5c3a;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Crimson Pro', Georgia, serif;
+  background: var(--sidebar-bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ══ HEADER ══ */
+header {
+  background: var(--sidebar-bg);
+  border-bottom: 1px solid var(--gold-dim);
+  padding: 14px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.4);
+}
+.header-left { display: flex; align-items: center; gap: 14px; }
+.emblem {
+  width: 40px; height: 40px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 700;
+  flex-shrink: 0;
+}
+header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 600;
+  color: var(--parchment);
+  letter-spacing: 0.05em;
+}
+header p { font-size: 11px; color: var(--gold-light); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 1px; }
+
+/* ══ TABS ══ */
+.tab-nav {
+  display: flex; gap: 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 3px;
+}
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  background: var(--gold-dim);
+  color: var(--parchment);
+}
+.tab-btn:hover:not(.active) { color: var(--gold-light); background: rgba(154,116,32,0.1); }
+
+/* ══ LAYOUT ══ */
+.workspace {
+  display: grid;
+  grid-template-columns: 480px 1fr;
+  flex: 1;
+  min-height: calc(100vh - 68px);
+}
+
+/* ══ LEFT PANEL ══ */
+.panel-left {
+  background: var(--sidebar-mid);
+  padding: 24px 28px 40px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-right: 1px solid var(--border-dim);
+}
+.panel-left::-webkit-scrollbar { width: 4px; }
+.panel-left::-webkit-scrollbar-thumb { background: rgba(196,180,154,0.2); border-radius: 2px; }
+
+/* Form sections */
+.form-section {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.form-section-title {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--gold-light);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-dim);
+  margin-bottom: 2px;
+}
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label {
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-dim);
+}
+.field label .req { color: var(--gold-light); margin-left: 2px; }
+
+input, select, textarea {
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  color: var(--parchment);
+  padding: 8px 11px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  width: 100%;
+}
+input::placeholder, textarea::placeholder { color: rgba(196,180,154,0.35); font-style: italic; }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+  background: rgba(255,255,255,0.08);
+}
+select option { background: #1f2d3f; color: var(--parchment); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+textarea { resize: vertical; line-height: 1.75; }
+textarea.tall { min-height: 180px; }
+textarea.medium { min-height: 100px; }
+textarea.short { min-height: 70px; }
+
+/* Toolbar buttons */
+.toolbar { display: flex; gap: 5px; flex-wrap: wrap; }
+.tool-btn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-dim);
+  color: var(--gold-light);
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Crimson Pro', serif;
+  letter-spacing: 0.04em;
+}
+.tool-btn:hover { background: rgba(154,116,32,0.2); border-color: var(--gold); }
+
+/* Action buttons */
+.btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding-top: 4px; }
+.btn-format {
+  background: linear-gradient(135deg, var(--gold-dim) 0%, var(--gold) 50%, var(--gold-light) 100%);
+  color: #0f0d0b;
+  border: none;
+  padding: 12px 26px;
+  border-radius: 5px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px; font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: all 0.2s;
+  box-shadow: 0 4px 18px rgba(154,116,32,0.3);
+}
+.btn-format:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(154,116,32,0.45); }
+.btn-format:active { transform: none; }
+.btn-clear {
+  background: transparent;
+  border: 1px solid var(--border-mid);
+  color: var(--rule);
+  padding: 10px 18px;
+  border-radius: 5px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 13px; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-clear:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+/* Dynamic sections toggling */
+.dyn-section { display: none; }
+.dyn-section.visible { display: flex; flex-direction: column; gap: 12px; }
+
+/* Checkboxes */
+.check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.check-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--parchment); cursor: pointer;
+}
+.check-item input[type=checkbox] {
+  width: 15px; height: 15px;
+  accent-color: var(--gold);
+  cursor: pointer; flex-shrink: 0;
+}
+
+.divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border-mid), transparent); }
+
+/* ══ RIGHT PANEL ══ */
+.panel-right {
+  background: #e8e2d8;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.preview-bar {
+  background: var(--parchment);
+  border-bottom: 1px solid var(--rule);
+  padding: 9px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.preview-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.preview-actions { display: flex; gap: 8px; }
+.btn-copy, .btn-print {
+  border: none; border-radius: 4px;
+  padding: 7px 16px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: background 0.2s;
+  letter-spacing: 0.05em; text-transform: uppercase;
+}
+.btn-copy { background: var(--success); color: white; }
+.btn-copy:hover { background: #174d2f; }
+.btn-print { background: var(--accent); color: white; }
+.btn-print:hover { background: #152d4a; }
+
+.export-group { display: flex; gap: 6px; }
+.btn-export {
+  border: none; border-radius: 4px;
+  padding: 7px 13px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: background 0.2s;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.btn-export.pdf  { background: #7a1c1c; color: white; }
+.btn-export.pdf:hover  { background: #5a1010; }
+.btn-export.docx { background: #1a3f6f; color: white; }
+.btn-export.docx:hover { background: #102a4d; }
+.btn-export:disabled { opacity: 0.55; cursor: not-allowed; }
+
+
+.preview-scroll {
+  overflow-y: auto; flex: 1;
+  padding: 40px 48px;
+  background: #dbd5c8;
+}
+.preview-scroll::-webkit-scrollbar { width: 6px; }
+.preview-scroll::-webkit-scrollbar-thumb { background: #b8af9e; border-radius: 3px; }
+
+/* ══ PETITION DOCUMENT ══ */
+.petition-doc {
+  background: white;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 80px 88px;
+  box-shadow: 0 4px 48px rgba(0,0,0,0.15);
+  min-height: 1000px;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 14px;
+  line-height: 2;
+  color: #111;
+  position: relative;
+}
+
+/* Academic header */
+.doc-academic-header {
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #333;
+  margin-bottom: 40px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #999;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.doc-academic-header strong { font-weight: 700; display: block; }
+
+/* Endereçamento */
+.doc-enderecamento {
+  text-align: justify;
+  margin-bottom: 28px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Qualificação das partes */
+.doc-qualificacao {
+  text-align: justify;
+  text-indent: 2.5em;
+  margin-bottom: 28px;
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* Tipo da ação */
+.doc-tipo-acao {
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 32px 0;
+  padding: 14px 0;
+  border-top: 2px solid #111;
+  border-bottom: 2px solid #111;
+}
+
+/* Em face de */
+.doc-em-face {
+  text-align: justify;
+  text-indent: 2.5em;
+  margin-bottom: 28px;
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* Seção pré-corpo */
+.doc-pre-section {
+  text-align: justify;
+  text-indent: 2.5em;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* Títulos de seção */
+.doc-section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-align: center;
+  margin: 32px 0 14px;
+  padding: 10px 0;
+  border-top: 1px solid #bbb;
+  border-bottom: 1px solid #bbb;
+}
+
+/* Parágrafos do corpo */
+.doc-body p {
+  text-align: justify;
+  text-indent: 2.5em;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 2;
+}
+.doc-body p.no-indent { text-indent: 0; }
+
+/* Alíneas */
+.doc-alineas {
+  margin: 10px 0 10px 2.5em;
+  font-size: 14px;
+  line-height: 2;
+}
+.doc-alineas .alinea {
+  display: flex; gap: 8px;
+  margin-bottom: 6px;
+  text-align: justify;
+}
+.alinea-letra { font-weight: 700; flex-shrink: 0; min-width: 20px; }
+
+/* Pedidos */
+.doc-pedidos { margin: 16px 0; }
+.doc-pedidos-intro {
+  text-indent: 2.5em;
+  font-size: 14px; line-height: 2;
+  text-align: justify;
+  margin-bottom: 8px;
+}
+.doc-pedidos ol {
+  padding-left: 3.5em;
+  font-size: 14px; line-height: 2;
+  list-style-type: lower-alpha;
+}
+.doc-pedidos ol li { margin-bottom: 4px; text-align: justify; }
+
+/* Requerimentos finais */
+.doc-req-finais { margin: 16px 0; font-size: 14px; line-height: 2; }
+.doc-req-finais .req-item {
+  margin-bottom: 8px;
+  text-align: justify;
+}
+.doc-req-finais .req-label { font-weight: 700; text-transform: uppercase; }
+
+/* Valor e termos */
+.doc-valor {
+  margin: 20px 0 8px;
+  font-size: 14px; line-height: 2;
+  text-align: justify;
+}
+.doc-termos {
+  margin: 8px 0 20px;
+  text-align: justify;
+  font-size: 14px; line-height: 2;
+}
+
+/* Fechamento */
+.doc-fechamento { margin-top: 36px; }
+.doc-local-data { margin-bottom: 56px; font-size: 14px; text-align: center; }
+.doc-assinatura-block {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.doc-assinatura-line {
+  width: 280px;
+  border-top: 1px solid #333;
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.doc-advogado { font-size: 14px; font-weight: 700; text-transform: uppercase; }
+.doc-oab { font-size: 13px; color: #444; }
+
+/* Placeholder */
+.placeholder-hint {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100%; min-height: 500px;
+  color: var(--muted); text-align: center; gap: 14px;
+  opacity: 0.8;
+}
+.placeholder-hint svg { opacity: 0.4; }
+.placeholder-hint h3 { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: #7a6a52; font-weight: 600; }
+.placeholder-hint p { font-size: 14px; color: #9a8a72; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--success); color: white;
+  padding: 12px 20px; border-radius: 6px;
+  font-size: 13px; font-family: 'Crimson Pro', serif;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s; z-index: 999;
+}
+.toast.show { opacity: 1; }
+
+/* Print */
+@media print {
+  body { background: white; }
+  header, .panel-left, .preview-bar { display: none !important; }
+  .workspace { display: block; }
+  .panel-right { background: white; }
+  .preview-scroll { padding: 0; overflow: visible; background: white; }
+  .petition-doc { box-shadow: none; max-width: 100%; padding: 60px 72px; }
+}
+
+/* ══════════════════════════════════════
+   AUTH OVERLAY
+══════════════════════════════════════ */
+#authOverlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--sidebar-bg);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+#authOverlay.hidden { display: none; }
+
+.auth-card {
+  background: var(--sidebar-mid);
+  border: 1px solid var(--gold-dim);
+  border-radius: 12px;
+  padding: 44px 48px;
+  width: 100%; max-width: 420px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  position: relative;
+}
+
+.auth-emblem {
+  width: 56px; height: 56px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 700;
+  margin: 0 auto var(--sp3);
+}
+.auth-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700;
+  color: var(--parchment);
+  text-align: center;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.auth-subtitle {
+  font-size: 12px;
+  color: var(--gold-light);
+  text-align: center;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+/* auth panels */
+.auth-panel { display: none; }
+.auth-panel.active { display: block; }
+
+.auth-field { margin-bottom: 16px; }
+.auth-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+}
+.auth-field input {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: var(--parchment);
+  font-family: 'Crimson Pro', serif;
+  font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.auth-field input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(154,116,32,0.18);
+}
+.auth-field input::placeholder { color: rgba(244,239,228,0.3); }
+
+.auth-btn {
+  width: 100%;
+  background: var(--gold-dim);
+  color: var(--parchment);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 11px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.auth-btn:hover { background: var(--gold); box-shadow: 0 4px 16px rgba(154,116,32,0.3); }
+.auth-btn:active { background: #5c4110; }
+
+.auth-divider {
+  text-align: center;
+  margin: 18px 0 14px;
+  font-size: 11px;
+  color: rgba(244,239,228,0.3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  position: relative;
+}
+.auth-divider::before, .auth-divider::after {
+  content: '';
+  position: absolute; top: 50%;
+  width: 36%; height: 1px;
+  background: var(--border-dim);
+}
+.auth-divider::before { left: 0; }
+.auth-divider::after { right: 0; }
+
+.auth-link-row {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 13px;
+  color: rgba(244,239,228,0.55);
+}
+.auth-link {
+  color: var(--gold-light);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+}
+.auth-link:hover { color: var(--parchment); }
+
+.auth-error {
+  background: rgba(180,30,30,0.15);
+  border: 1px solid rgba(180,30,30,0.4);
+  border-radius: 6px;
+  color: #f4a0a0;
+  font-size: 13px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  display: none;
+}
+.auth-error.show { display: block; }
+
+.auth-success {
+  background: rgba(30,92,58,0.2);
+  border: 1px solid rgba(30,92,58,0.5);
+  border-radius: 6px;
+  color: #7fca9e;
+  font-size: 13px;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  display: none;
+}
+.auth-success.show { display: block; }
+
+/* plano badge */
+.plan-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(154,116,32,0.15);
+  border: 1px solid var(--gold-dim);
+  border-radius: 20px;
+  padding: 3px 10px 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.plan-badge:hover { background: rgba(154,116,32,0.28); }
+.plan-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); }
+
+/* user menu */
+.user-menu-wrap { position: relative; }
+.user-menu {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  background: var(--sidebar-mid);
+  border: 1px solid var(--gold-dim);
+  border-radius: 8px;
+  min-width: 200px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  overflow: hidden;
+  display: none;
+  z-index: 100;
+}
+.user-menu.open { display: block; }
+.user-menu-header {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--border-dim);
+}
+.user-menu-name { font-size: 14px; font-weight: 600; color: var(--parchment); }
+.user-menu-email { font-size: 11px; color: rgba(244,239,228,0.45); margin-top: 2px; word-break: break-all; }
+.user-menu-item {
+  display: block; width: 100%;
+  padding: 10px 16px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 14px;
+  color: rgba(244,239,228,0.7);
+  background: none; border: none;
+  text-align: left; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.user-menu-item:hover { background: rgba(255,255,255,0.05); color: var(--parchment); }
+.user-menu-item.danger { color: rgba(240,100,100,0.8); }
+.user-menu-item.danger:hover { background: rgba(180,30,30,0.12); color: #f47070; }
+
+/* Trial banner */
+#trialBanner {
+  background: linear-gradient(90deg, rgba(154,116,32,0.18), rgba(30,58,95,0.2));
+  border-bottom: 1px solid rgba(154,116,32,0.25);
+  padding: 8px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 12px; color: var(--gold-light); letter-spacing: 0.04em;
+}
+#trialBanner.hidden { display: none; }
+.trial-cta {
+  background: var(--gold-dim); color: var(--parchment);
+  border: 1px solid var(--gold); border-radius: 4px;
+  padding: 4px 12px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.2s;
+}
+.trial-cta:hover { background: var(--gold); }
+
+/* Planos modal */
+#planosModal {
+  position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0,0,0,0.7);
+  display: none; align-items: center; justify-content: center;
+}
+#planosModal.open { display: flex; }
+.planos-card {
+  background: var(--sidebar-mid);
+  border: 1px solid var(--gold-dim);
+  border-radius: 14px;
+  padding: 40px 44px;
+  max-width: 660px; width: 100%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+}
+.planos-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--parchment); text-align: center; margin-bottom: 8px;
+}
+.planos-sub {
+  font-size: 13px; color: rgba(244,239,228,0.5);
+  text-align: center; margin-bottom: 32px;
+}
+.planos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.plano-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-mid);
+  border-radius: 10px;
+  padding: 22px 20px;
+  position: relative;
+  transition: border-color 0.2s;
+}
+.plano-item.destaque { border-color: var(--gold); }
+.plano-item.destaque::before {
+  content: 'MAIS POPULAR';
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: var(--gold-dim); color: var(--parchment);
+  border: 1px solid var(--gold);
+  font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
+  padding: 2px 10px; border-radius: 20px;
+}
+.plano-nome { font-size: 13px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.plano-preco { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--parchment); margin-bottom: 4px; }
+.plano-preco span { font-size: 14px; font-weight: 400; color: rgba(244,239,228,0.5); }
+.plano-desc { font-size: 12px; color: rgba(244,239,228,0.5); margin-bottom: 14px; }
+.plano-features { list-style: none; margin-bottom: 18px; }
+.plano-features li { font-size: 13px; color: rgba(244,239,228,0.75); padding: 3px 0; }
+.plano-features li::before { content: '✓ '; color: var(--gold-light); }
+.plano-btn {
+  width: 100%; padding: 9px;
+  border: 1px solid var(--gold-dim); border-radius: 6px;
+  background: transparent; color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.2s;
+}
+.plano-btn:hover, .plano-item.destaque .plano-btn { background: var(--gold-dim); color: var(--parchment); border-color: var(--gold); }
+.planos-close {
+  display: block; margin: 24px auto 0;
+  background: none; border: none;
+  color: rgba(244,239,228,0.4); font-size: 13px;
+  cursor: pointer; font-family: 'Crimson Pro', serif;
+}
+.planos-close:hover { color: var(--parchment); }
+@media (max-width: 600px) {
+  .auth-card { padding: 32px 24px; }
+  .planos-grid { grid-template-columns: 1fr; }
+  .planos-card { padding: 28px 20px; }
+}
+
+
+/* ══ DRAWER LEIS ══ */
+.leis-overlay{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:none;}
+.leis-overlay.open{display:block;}
+.leis-drawer{position:fixed;top:0;right:-460px;bottom:0;width:440px;max-width:98vw;background:var(--sidebar-mid);border-left:1px solid var(--gold-dim);z-index:901;display:flex;flex-direction:column;transition:right .28s cubic-bezier(.16,1,.3,1);box-shadow:-8px 0 40px rgba(0,0,0,.5);}
+.leis-drawer.open{right:0;}
+.leis-drawer-header{padding:18px 20px 14px;border-bottom:1px solid var(--border-dim);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.leis-drawer-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--parchment);letter-spacing:.04em;}
+.leis-drawer-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:20px;padding:2px 8px;border-radius:4px;transition:background .15s,color .15s;}
+.leis-drawer-close:hover{background:rgba(255,255,255,.07);color:var(--parchment);}
+.leis-drawer-body{flex:1;overflow-y:auto;padding:16px 18px;}
+.leis-drawer-body::-webkit-scrollbar{width:5px;}
+.leis-drawer-body::-webkit-scrollbar-thumb{background:var(--border-mid);border-radius:3px;}
+.leis-search-row{display:flex;gap:6px;margin-bottom:10px;}
+.leis-search-row input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border-mid);color:var(--parchment);border-radius:5px;padding:7px 10px;font-family:'Crimson Pro',serif;font-size:13px;outline:none;}
+.leis-search-row input:focus{border-color:var(--gold);}
+.leis-search-row input::placeholder{color:rgba(244,239,228,.3);}
+.leis-search-row button{padding:7px 13px;background:var(--gold-dim);border:none;border-radius:5px;color:var(--parchment);cursor:pointer;font-size:13px;font-weight:700;font-family:'Crimson Pro',serif;transition:background .15s;}
+.leis-search-row button:hover{background:var(--gold);}
+.leis-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;}
+.lei-chip{padding:3px 10px;border:1px solid var(--border-mid);border-radius:20px;cursor:pointer;font-size:11px;color:var(--muted);background:transparent;font-family:'Crimson Pro',serif;transition:all .15s;}
+.lei-chip:hover{border-color:var(--gold);color:var(--gold-light);}
+.leis-section-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px;}
+.lei-result{background:rgba(255,255,255,.04);border:1px solid var(--border-dim);border-radius:5px;padding:9px 12px;margin-bottom:6px;cursor:pointer;transition:border-color .15s,background .15s;}
+.lei-result:hover{border-color:var(--gold);background:rgba(154,116,32,.07);}
+.lei-result.external{border-left:3px solid var(--gold-dim);}
+.lei-result.external:hover{border-left-color:var(--gold);}
+.lei-result-title{font-family:'Lora',serif;font-size:13px;color:var(--gold-light);margin-bottom:3px;line-height:1.4;}
+.lei-result.external .lei-result-title{color:var(--gold);}
+.lei-result-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.leis-empty{font-size:13px;color:var(--muted);line-height:1.7;padding:4px 0;}
+.leis-empty code{color:var(--gold);background:rgba(154,116,32,.1);padding:1px 5px;border-radius:3px;}
+.btn-leis{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;background:rgba(154,116,32,.15);border:1px solid var(--gold-dim);border-radius:5px;color:var(--gold-light);font-family:'Crimson Pro',serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s,color .2s;}
+.btn-leis:hover{background:rgba(154,116,32,.28);border-color:var(--gold);color:var(--parchment);}
+@media(max-width:600px){.leis-drawer{width:100%;}}
+
+
+/* ══ DRAWER MODELOS ══ */
+.modelos-overlay{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:none;}
+.modelos-overlay.open{display:block;}
+.modelos-drawer{position:fixed;top:0;left:-520px;bottom:0;width:500px;max-width:98vw;background:var(--sidebar-mid);border-right:1px solid var(--gold-dim);z-index:901;display:flex;flex-direction:column;transition:left .28s cubic-bezier(.16,1,.3,1);box-shadow:8px 0 40px rgba(0,0,0,.5);}
+.modelos-drawer.open{left:0;}
+.modelos-drawer-header{padding:18px 20px 14px;border-bottom:1px solid var(--border-dim);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.modelos-drawer-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--parchment);letter-spacing:.04em;}
+.modelos-drawer-close{background:none;border:none;cursor:pointer;color:var(--muted);font-size:20px;padding:2px 8px;border-radius:4px;transition:background .15s,color .15s;}
+.modelos-drawer-close:hover{background:rgba(255,255,255,.07);color:var(--parchment);}
+.modelos-drawer-body{flex:1;overflow-y:auto;padding:16px 18px;}
+.modelos-drawer-body::-webkit-scrollbar{width:5px;}
+.modelos-drawer-body::-webkit-scrollbar-thumb{background:var(--border-mid);border-radius:3px;}
+.modelos-area-tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;}
+.modelos-area-tab{padding:4px 11px;border:1px solid var(--border-mid);border-radius:20px;cursor:pointer;font-size:11px;color:var(--muted);background:transparent;font-family:'Crimson Pro',serif;font-weight:600;letter-spacing:.04em;transition:all .15s;}
+.modelos-area-tab:hover{border-color:var(--gold);color:var(--gold-light);}
+.modelos-area-tab.active{background:var(--gold-dim);border-color:var(--gold);color:var(--parchment);}
+.modelos-section-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px;}
+.modelo-card{background:rgba(255,255,255,.04);border:1px solid var(--border-dim);border-radius:6px;padding:11px 13px;margin-bottom:7px;cursor:pointer;transition:border-color .15s,background .15s;}
+.modelo-card:hover{border-color:var(--gold);background:rgba(154,116,32,.07);}
+.modelo-card-title{font-family:'Lora',serif;font-size:13px;color:var(--gold-light);margin-bottom:3px;line-height:1.4;}
+.modelo-card-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.modelo-card-actions{display:flex;gap:6px;margin-top:8px;}
+.modelo-btn{padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;font-family:'Crimson Pro',serif;cursor:pointer;transition:background .15s,border-color .15s;letter-spacing:.04em;}
+.modelo-btn-usar{background:var(--gold-dim);border:1px solid var(--gold);color:var(--parchment);}
+.modelo-btn-usar:hover{background:var(--gold);}
+.modelo-btn-ver{background:transparent;border:1px solid var(--border-mid);color:var(--muted);}
+.modelo-btn-ver:hover{border-color:var(--gold-light);color:var(--gold-light);}
+.modelo-preview-box{background:rgba(0,0,0,.25);border:1px solid var(--border-dim);border-radius:5px;padding:10px 12px;margin-top:8px;font-size:11px;color:var(--muted);white-space:pre-wrap;line-height:1.6;max-height:180px;overflow-y:auto;display:none;}
+.modelo-preview-box.open{display:block;}
+.btn-modelos{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;background:rgba(154,116,32,.15);border:1px solid var(--gold-dim);border-radius:5px;color:var(--gold-light);font-family:'Crimson Pro',serif;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s,color .2s;}
+.btn-modelos:hover{background:rgba(154,116,32,.28);border-color:var(--gold);color:var(--parchment);}
+
+/* ══ SUGESTÃO BASE LEGAL ══ */
+.sugestao-wrap{position:relative;}
+.btn-sugestao{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:rgba(154,116,32,.12);border:1px solid var(--gold-dim);border-radius:4px;color:var(--gold-light);font-family:'Crimson Pro',serif;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer;margin-bottom:5px;transition:background .15s;}
+.btn-sugestao:hover{background:rgba(154,116,32,.25);color:var(--parchment);}
+.sugestao-panel{position:absolute;top:100%;left:0;right:0;z-index:50;background:var(--sidebar-mid);border:1px solid var(--gold-dim);border-radius:6px;box-shadow:0 8px 28px rgba(0,0,0,.5);padding:10px 12px;display:none;max-height:260px;overflow-y:auto;}
+.sugestao-panel.open{display:block;}
+.sugestao-section{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:8px 0 4px;}
+.sugestao-item{padding:6px 8px;border-radius:4px;cursor:pointer;transition:background .12s;}
+.sugestao-item:hover{background:rgba(154,116,32,.1);}
+.sugestao-item-lei{font-size:12px;color:var(--gold-light);font-weight:600;margin-bottom:2px;}
+.sugestao-item-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+@media(max-width:600px){.modelos-drawer{width:100%;}}
+
+</style>
+
+<!-- html2pdf.js para exportação PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- docx.js para exportação DOCX -->
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+</head>
+<body>
+
+
+<!-- ══════════════════════════════════════
+     AUTH OVERLAY
+══════════════════════════════════════ -->
+<div id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-emblem">⚖</div>
+    <div class="auth-title">Lex Formatter</div>
+    <div class="auth-subtitle">Formatador de Peças Jurídicas</div>
+
+    <!-- LOGIN -->
+    <div class="auth-panel active" id="panelLogin">
+      <div class="auth-error" id="loginError"></div>
+      <div class="auth-field">
+        <label>E-mail</label>
+        <input type="email" id="loginEmail" placeholder="seu@email.com.br" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label>Senha</label>
+        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="auth-btn" onclick="doLogin()">Entrar</button>
+      <div class="auth-divider">ou</div>
+      <div class="auth-link-row">
+        Não tem conta? <button class="auth-link" onclick="showPanel('panelRegister')">Criar conta gratuita</button>
+      </div>
+      <div class="auth-link-row" style="margin-top:8px">
+        <button class="auth-link" onclick="showPanel('panelForgot')">Esqueci minha senha</button>
+      </div>
+    </div>
+
+    <!-- CADASTRO -->
+    <div class="auth-panel" id="panelRegister">
+      <div class="auth-error" id="registerError"></div>
+      <div class="auth-success" id="registerSuccess"></div>
+      <div class="auth-field">
+        <label>Nome completo</label>
+        <input type="text" id="regNome" placeholder="Dr. João Silva" autocomplete="name">
+      </div>
+      <div class="auth-field">
+        <label>E-mail</label>
+        <input type="email" id="regEmail" placeholder="seu@email.com.br" autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <label>Senha</label>
+        <input type="password" id="regPass" placeholder="mínimo 6 caracteres" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()">
+      </div>
+      <div class="auth-field">
+        <label>Confirmar senha</label>
+        <input type="password" id="regPass2" placeholder="repita a senha" onkeydown="if(event.key==='Enter')doRegister()">
+      </div>
+      <button class="auth-btn" onclick="doRegister()">Criar Conta Gratuita</button>
+      <div class="auth-link-row" style="margin-top:16px">
+        Já tem conta? <button class="auth-link" onclick="showPanel('panelLogin')">Entrar</button>
+      </div>
+    </div>
+
+    <!-- RECUPERAR SENHA -->
+    <div class="auth-panel" id="panelForgot">
+      <div class="auth-error" id="forgotError"></div>
+      <div class="auth-success" id="forgotSuccess"></div>
+      <p style="font-size:13px;color:rgba(244,239,228,0.6);margin-bottom:18px;line-height:1.6;">
+        Informe seu e-mail cadastrado e enviaremos um link para redefinir sua senha.
+      </p>
+      <div class="auth-field">
+        <label>E-mail</label>
+        <input type="email" id="forgotEmail" placeholder="seu@email.com.br" onkeydown="if(event.key==='Enter')doForgot()">
+      </div>
+      <button class="auth-btn" onclick="doForgot()">Enviar link de recuperação</button>
+      <div class="auth-link-row" style="margin-top:16px">
+        <button class="auth-link" onclick="showPanel('panelLogin')">← Voltar ao login</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ TRIAL BANNER ══ -->
+<div id="trialBanner" class="hidden">
+  <span id="trialMsg">🎉 Você está no período de teste gratuito — <strong id="trialDays">7</strong> dias restantes.</span>
+  <button class="trial-cta" onclick="openPlanos()">Ver Planos</button>
+</div>
+
+<!-- ══ PLANOS MODAL ══ -->
+<div id="planosModal">
+  <div class="planos-card">
+    <div class="planos-title">Escolha seu Plano</div>
+    <div class="planos-sub">Cancele a qualquer momento. Integração com Supabase em breve.</div>
+    <div class="planos-grid">
+      <div class="plano-item">
+        <div class="plano-nome">Básico</div>
+        <div class="plano-preco">R$ 29<span>/mês</span></div>
+        <div class="plano-desc">Ideal para advogados autônomos</div>
+        <ul class="plano-features">
+          <li>Todas as áreas do Direito</li>
+          <li>50 peças por mês</li>
+          <li>Exportar PDF</li>
+          <li>Suporte por e-mail</li>
+        </ul>
+        <button class="plano-btn" onclick="selectPlan('basico')">Assinar Básico</button>
+      </div>
+      <div class="plano-item destaque">
+        <div class="plano-nome">Pro</div>
+        <div class="plano-preco">R$ 79<span>/mês</span></div>
+        <div class="plano-desc">Para escritórios e equipes</div>
+        <ul class="plano-features">
+          <li>Peças ilimitadas</li>
+          <li>Modelos personalizados</li>
+          <li>Histórico de peças</li>
+          <li>Suporte prioritário</li>
+        </ul>
+        <button class="plano-btn" onclick="selectPlan('pro')">Assinar Pro</button>
+      </div>
+    </div>
+    <button class="planos-close" onclick="closePlanos()">Fechar</button>
+  </div>
+</div>
+
+<header>
+  <div class="header-left">
+    <div class="emblem">⚖</div>
+    <div>
+      <h1>Formatador de Peças Jurídicas</h1>
+      <p>Todas as áreas do Direito Brasileiro</p>
+    </div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="setArea('trabalhista', this)">Trabalhista</button>
+    <button class="tab-btn" onclick="setArea('civil', this)">Civil</button>
+    <button class="tab-btn" onclick="setArea('penal', this)">Penal</button>
+    <button class="tab-btn" onclick="setArea('constitucional', this)">Constitucional</button>
+    <button class="tab-btn" onclick="setArea('extrajudicial', this)">Extrajudicial</button>
+  </div>
+
+  <!-- AUTH HEADER ACTIONS -->
+  <div class="user-menu-wrap" id="userMenuWrap" style="display:none">
+    <button class="plan-badge" onclick="toggleUserMenu()" id="userBadge">
+      <span class="dot"></span>
+      <span id="userBadgeLabel">Gratuito</span>
+    </button>
+    <div class="user-menu" id="userMenu">
+      <div class="user-menu-header">
+        <div class="user-menu-name" id="menuName">–</div>
+        <div class="user-menu-email" id="menuEmail">–</div>
+      </div>
+      <button class="user-menu-item" onclick="openPlanos();toggleUserMenu()">⭐ Ver Planos</button>
+      <button class="user-menu-item" onclick="openPerfil()">👤 Meu Perfil</button>
+      <button class="user-menu-item danger" onclick="doLogout()">↩ Sair</button>
+    </div>
+  </div>
+
+
+  <button class="btn-modelos" onclick="openModelos()" title="Modelos prontos por área">📂 Modelos</button>
+  <button class="btn-leis" onclick="openLeis()" title="Consultar legislação brasileira">📜 Leis</button>
+</header>
+
+<!-- ══ DRAWER: MODELOS JURÍDICOS ══ -->
+<div class="modelos-overlay" id="modelosOverlay" onclick="closeModelos()"></div>
+<div class="modelos-drawer" id="modelosDrawer">
+  <div class="modelos-drawer-header">
+    <span class="modelos-drawer-title">📂 Modelos Jurídicos</span>
+    <button class="modelos-drawer-close" onclick="closeModelos()" aria-label="Fechar">&#10005;</button>
+  </div>
+  <div class="modelos-drawer-body" id="modelosBody"></div>
+</div>
+
+<!-- ══ DRAWER: CONSULTA DE LEIS ══ -->
+<div class="leis-overlay" id="leisOverlay" onclick="closeLeis()"></div>
+<div class="leis-drawer" id="leisDrawer">
+  <div class="leis-drawer-header">
+    <span class="leis-drawer-title">📜 Legislação Brasileira</span>
+    <button class="leis-drawer-close" onclick="closeLeis()" aria-label="Fechar">&#10005;</button>
+  </div>
+  <div class="leis-drawer-body" id="leisBody"></div>
+</div>
+
+
+<div class="workspace">
+
+<!-- ══ LEFT: INPUTS ══ -->
+<div class="panel-left" id="formPanel">
+
+  <!-- TIPO DA PEÇA -->
+  <div class="form-section">
+    <div class="form-section-title">Tipo de Peça</div>
+    <div class="field">
+      <label>Peça Jurídica <span class="req">*</span></label>
+      <select id="tipoPeca" onchange="onTipoPecaChange()">
+        <!-- preenchido por JS -->
+      </select>
+    </div>
+    <!-- Cabeçalho acadêmico -->
+    <div class="field" id="field-academico" style="display:none;">
+      <label>Cabeçalho Acadêmico (opcional)</label>
+      <input type="text" id="cabecalhoAcademico" placeholder="Ex: Universidade Braz Cubas – Curso de Direito">
+    </div>
+    <div class="field" id="field-academico2" style="display:none;">
+      <input type="text" id="cabecalhoIntegrante" placeholder="Integrante: Nome – RGM: 00000000 – Cidade/SP 2026">
+    </div>
+  </div>
+
+  <!-- JUÍZO / ENDEREÇAMENTO -->
+  <div class="form-section">
+    <div class="form-section-title">Endereçamento</div>
+    <div class="field">
+      <label id="label-juizo">Juízo / Autoridade <span class="req">*</span></label>
+      <input type="text" id="juizo" placeholder="Ex: Exmo. Sr. Dr. Juiz Federal da 1ª Vara do Trabalho de…">
+    </div>
+    <div class="field">
+      <label>Número do Processo</label>
+      <input type="text" id="processo" placeholder="0000000-00.0000.0.00.0000">
+    </div>
+  </div>
+
+  <!-- PARTES — dinâmico por tipo -->
+  <div class="form-section" id="section-partes">
+    <div class="form-section-title" id="title-partes">Partes</div>
+
+    <!-- Partes padrão (Cível/Trabalhista) -->
+    <div id="partes-padrao">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label id="label-parte1">Reclamante / Autor <span class="req">*</span></label>
+          <input type="text" id="parte1nome" placeholder="Nome completo">
+        </div>
+        <div class="field">
+          <label>Qualificação</label>
+          <input type="text" id="parte1qualif" placeholder="Brasileiro(a), estado civil, profissão, CPF, RG, endereço…">
+        </div>
+        <div class="field">
+          <label id="label-parte2">Reclamada / Ré <span class="req">*</span></label>
+          <input type="text" id="parte2nome" placeholder="Nome completo ou razão social">
+        </div>
+        <div class="field">
+          <label>Qualificação</label>
+          <input type="text" id="parte2qualif" placeholder="CNPJ, endereço…">
+        </div>
+      </div>
+    </div>
+
+    <!-- Partes Habeas Corpus -->
+    <div id="partes-hc" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field"><label>Paciente <span class="req">*</span></label><input type="text" id="hcPaciente" placeholder="Nome do paciente"></div>
+        <div class="field"><label>Qualificação do Paciente</label><input type="text" id="hcPacienteQualif" placeholder="Brasileiro(a), CPF, RG, endereço…"></div>
+        <div class="field"><label>Impetrante <span class="req">*</span></label><input type="text" id="hcImpetrante" placeholder="Nome do advogado/impetrante"></div>
+        <div class="field"><label>Autoridade Coatora <span class="req">*</span></label><input type="text" id="hcCoatora" placeholder="Ex: Delegado da 1ª DP de São Paulo"></div>
+      </div>
+    </div>
+
+    <!-- Partes Mandado de Segurança -->
+    <div id="partes-ms" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field"><label>Impetrante <span class="req">*</span></label><input type="text" id="msImpetrante" placeholder="Nome completo ou razão social"></div>
+        <div class="field"><label>Qualificação do Impetrante</label><input type="text" id="msImpetranteQualif" placeholder="CPF/CNPJ, endereço…"></div>
+        <div class="field"><label>Autoridade Coatora <span class="req">*</span></label><input type="text" id="msCoatora" placeholder="Ex: Secretário de Estado de…"></div>
+      </div>
+    </div>
+
+    <!-- Partes Notificação -->
+    <div id="partes-notif" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field"><label>Notificante <span class="req">*</span></label><input type="text" id="notifRemetente" placeholder="Nome / razão social"></div>
+        <div class="field"><label>Qualificação do Notificante</label><input type="text" id="notifRemetenteQualif" placeholder="CPF/CNPJ, endereço…"></div>
+        <div class="field"><label>Notificado <span class="req">*</span></label><input type="text" id="notifDestinatario" placeholder="Nome / razão social"></div>
+        <div class="field"><label>Qualificação do Notificado</label><input type="text" id="notifDestinatarioQualif" placeholder="CPF/CNPJ, endereço…"></div>
+      </div>
+    </div>
+
+    <!-- Partes Procuração -->
+    <div id="partes-proc" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field"><label>Outorgante <span class="req">*</span></label><input type="text" id="procOutorgante" placeholder="Nome completo"></div>
+        <div class="field"><label>Qualificação do Outorgante</label><input type="text" id="procOutorganteQualif" placeholder="Brasileiro(a), estado civil, CPF, RG, endereço…"></div>
+        <div class="field"><label>Outorgado / Advogado <span class="req">*</span></label><input type="text" id="procOutorgado" placeholder="Nome do advogado"></div>
+        <div class="field"><label>OAB do Outorgado</label><input type="text" id="procOabOutorgado" placeholder="OAB/SP 000.000"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LOCAL PRESTAÇÃO (trabalhista) -->
+  <div class="form-section dyn-section" id="sec-local">
+    <div class="form-section-title">Local da Prestação de Serviços</div>
+    <div class="field">
+      <label>Comarca / Local</label>
+      <input type="text" id="localPrestacao" placeholder="Ex: Mogi das Cruzes/SP">
+    </div>
+  </div>
+
+  <!-- JUSTIÇA GRATUITA -->
+  <div class="form-section dyn-section" id="sec-gratuita">
+    <div class="form-section-title">Benefícios Processuais</div>
+    <div class="check-grid">
+      <label class="check-item"><input type="checkbox" id="chkGratuita"> Justiça Gratuita</label>
+      <label class="check-item"><input type="checkbox" id="chkUrgencia"> Tutela de Urgência</label>
+      <label class="check-item"><input type="checkbox" id="chkLiminar"> Liminar</label>
+      <label class="check-item"><input type="checkbox" id="chkAntecipatoria"> Tutela Antecipada</label>
+    </div>
+  </div>
+
+  <!-- CORPO DA PETIÇÃO -->
+  <div class="form-section">
+    <div class="form-section-title">Corpo da Peça</div>
+    <div class="toolbar" id="toolbar-sections">
+      <!-- preenchido por JS -->
+    </div>
+    <div class="field">
+      <label>Texto Principal <span class="req">*</span></label>
+      <div class="sugestao-wrap">
+        <button class="btn-sugestao" onclick="toggleSugestao(event)" type="button">&#128204; Sugestão de Base Legal</button>
+        <div class="sugestao-panel" id="sugestaoPanel"></div>
+      </div>
+      <textarea id="corpo" class="tall" placeholder="Cole ou escreva o texto aqui.
+Use os botões acima para inserir seções (§ Dos Fatos, § Do Direito…).
+Separe parágrafos com linha em branco."></textarea>
+    </div>
+  </div>
+
+  <!-- PEDIDOS -->
+  <div class="form-section dyn-section" id="sec-pedidos">
+    <div class="form-section-title">Pedidos (um por linha)</div>
+    <div class="field">
+      <textarea id="pedidos" class="medium" placeholder="Ex:
+Reconhecer o vínculo empregatício de 10/01/2022 a 15/03/2026
+Pagar o saldo de salário (15 dias)
+Depositar o FGTS + multa de 40%"></textarea>
+    </div>
+  </div>
+
+  <!-- REQUERIMENTOS FINAIS (trabalhista/civil) -->
+  <div class="form-section dyn-section" id="sec-reqfinais">
+    <div class="form-section-title">Requerimentos Finais</div>
+    <div class="check-grid">
+      <label class="check-item"><input type="checkbox" id="chkProvas" checked> Produção de Provas</label>
+      <label class="check-item"><input type="checkbox" id="chkNotificacao"> Notificação da Ré</label>
+      <label class="check-item"><input type="checkbox" id="chkJuros" checked> Juros e Correção</label>
+      <label class="check-item"><input type="checkbox" id="chkPrevidenciario"> Verbas Previdenciárias</label>
+      <label class="check-item"><input type="checkbox" id="chkHonorarios"> Honorários Advocatícios</label>
+      <label class="check-item"><input type="checkbox" id="chkCitacao"> Citação do Réu</label>
+    </div>
+    <div class="field">
+      <label>Outros Requerimentos</label>
+      <textarea id="outrosReq" class="short" placeholder="Outros pedidos finais…"></textarea>
+    </div>
+  </div>
+
+  <!-- VALOR DA CAUSA -->
+  <div class="form-section dyn-section" id="sec-valor">
+    <div class="form-section-title">Valor da Causa</div>
+    <div class="field">
+      <label>Valor</label>
+      <input type="text" id="valor" placeholder="R$ 40.000,00 (Quarenta mil reais)">
+    </div>
+  </div>
+
+  <!-- PODERES (procuração) -->
+  <div class="form-section dyn-section" id="sec-poderes">
+    <div class="form-section-title">Poderes Outorgados</div>
+    <div class="check-grid">
+      <label class="check-item"><input type="checkbox" id="poderGeral" checked> Ad Judicia Geral</label>
+      <label class="check-item"><input type="checkbox" id="poderReceber"> Receber e Dar Quitação</label>
+      <label class="check-item"><input type="checkbox" id="poderTransigir"> Transigir e Acordar</label>
+      <label class="check-item"><input type="checkbox" id="poderDesistir"> Desistir e Renunciar</label>
+      <label class="check-item"><input type="checkbox" id="poderSubstabelecer"> Substabelecer</label>
+      <label class="check-item"><input type="checkbox" id="poderCLT"> Art. 791 da CLT</label>
+    </div>
+    <div class="field">
+      <label>Poderes Especiais Adicionais</label>
+      <textarea id="poderesExtras" class="short" placeholder="Ex: com poderes para interpor recursos…"></textarea>
+    </div>
+  </div>
+
+  <!-- FECHAMENTO -->
+  <div class="form-section">
+    <div class="form-section-title">Subscrição</div>
+    <div class="field">
+      <label>Advogado / Subscritor <span class="req">*</span></label>
+      <input type="text" id="advogado" placeholder="Nome completo">
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>OAB</label>
+        <input type="text" id="oab" placeholder="OAB/SP 000.000">
+      </div>
+      <div class="field">
+        <label>Cidade</label>
+        <input type="text" id="cidade" placeholder="São Paulo">
+      </div>
+    </div>
+    <div class="field">
+      <label>Data (deixe em branco para data atual)</label>
+      <input type="text" id="data" placeholder="23 de abril de 2026">
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-format" onclick="formatarPeca()">⚖ Formatar Peça</button>
+    <button class="btn-clear" onclick="limpar()">Limpar</button>
+  </div>
+
+</div>
+<!-- ══ end LEFT ══ -->
+
+<!-- ══ RIGHT: PREVIEW ══ -->
+<div class="panel-right">
+  <div class="preview-bar">
+    <span class="preview-label">Prévia do Documento</span>
+    <div class="preview-actions">
+      <div class="export-group">
+        <button class="btn-copy" onclick="copiarTexto()">📋 Copiar</button>
+        <button class="btn-export pdf" onclick="exportarPDF()" id="btnPDF" title="Exportar PDF (A4, margens corretas)">📄 PDF</button>
+        <button class="btn-export docx" onclick="exportarDOCX()" id="btnDOCX" title="Exportar arquivo Word (.docx)">📝 DOCX</button>
+        <button class="btn-print" onclick="window.print()">🖨 Imprimir</button>
+      </div>
+    </div>
+  </div>
+  <div class="preview-scroll" id="previewScroll">
+    <div class="placeholder-hint" id="placeholderHint">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#9a7420" stroke-width="1.2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14,2 14,8 20,8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <line x1="10" y1="9" x2="8" y2="9"/>
+      </svg>
+      <h3>Prévia do Documento</h3>
+      <p>Preencha os campos e clique em<br><strong>Formatar Peça</strong></p>
+    </div>
+    <div id="docOutput" style="display:none;"></div>
+  </div>
+</div>
+
+</div><!-- ══ end workspace ══ -->
+
+<div class="toast" id="toast">✓ Texto copiado!</div>
+
+<script>
+/* ══════════════════════════════════════════
+   CONFIGURAÇÃO DAS PEÇAS POR ÁREA
+══════════════════════════════════════════ */
+const CONFIG = {
+  trabalhista: {
+    pecas: [
+      { v:'reclamacao', l:'Reclamação Trabalhista' },
+      { v:'contestacao_trab', l:'Contestação (Trabalhista)' },
+      { v:'recurso_ordinario', l:'Recurso Ordinário' },
+      { v:'embargos_trab', l:'Embargos de Declaração (Trabalhista)' },
+      { v:'memoriais_trab', l:'Memoriais (Trabalhista)' },
+    ],
+    toolbars: ['DOS FATOS','DO DIREITO','DOS PEDIDOS','DAS PROVAS','DAS VERBAS','DO VALOR DA CAUSA'],
+    secoes: ['sec-local','sec-gratuita','sec-pedidos','sec-reqfinais','sec-valor'],
+    labels: { parte1: 'Reclamante', parte2: 'Reclamada', juizo: 'Vara do Trabalho / Juízo' }
+  },
+  civil: {
+    pecas: [
+      { v:'inicial_civil', l:'Petição Inicial (Cível)' },
+      { v:'contestacao_civil', l:'Contestação (Cível)' },
+      { v:'replica', l:'Réplica' },
+      { v:'reconvencao', l:'Reconvenção' },
+      { v:'apelacao', l:'Apelação' },
+      { v:'agravo', l:'Agravo de Instrumento' },
+      { v:'embargos_civil', l:'Embargos de Declaração (Cível)' },
+      { v:'memoriais_civil', l:'Memoriais (Cível)' },
+      { v:'cautelar', l:'Medida Cautelar' },
+    ],
+    toolbars: ['DOS FATOS','DO DIREITO','DO PEDIDO','DA TUTELA DE URGÊNCIA','DAS PROVAS','DO VALOR DA CAUSA'],
+    secoes: ['sec-gratuita','sec-pedidos','sec-reqfinais','sec-valor'],
+    labels: { parte1: 'Autor / Requerente', parte2: 'Réu / Requerido', juizo: 'Juízo / Vara' }
+  },
+  penal: {
+    pecas: [
+      { v:'denuncia', l:'Denúncia' },
+      { v:'queixa', l:'Queixa-Crime' },
+      { v:'hc', l:'Habeas Corpus' },
+      { v:'resposta_acusacao', l:'Resposta à Acusação' },
+      { v:'alegacoes_finais', l:'Alegações Finais' },
+      { v:'recurso_penal', l:'Recurso em Sentido Estrito' },
+      { v:'apelacao_penal', l:'Apelação Criminal' },
+    ],
+    toolbars: ['DOS FATOS','DO DIREITO','DA ILEGALIDADE DA PRISÃO','DA URGÊNCIA','DOS PEDIDOS'],
+    secoes: ['sec-pedidos'],
+    labels: { parte1: 'Réu / Paciente', parte2: 'Ministério Público / Autoridade', juizo: 'Juízo / Tribunal' }
+  },
+  constitucional: {
+    pecas: [
+      { v:'mandado_seguranca', l:'Mandado de Segurança' },
+      { v:'acao_popular', l:'Ação Popular' },
+      { v:'acp', l:'Ação Civil Pública' },
+      { v:'adi', l:'ADI / ADPF (peça simplificada)' },
+    ],
+    toolbars: ['DOS FATOS','DO DIREITO LÍQUIDO E CERTO','DO ATO COATOR','DA LIMINAR','DOS PEDIDOS'],
+    secoes: ['sec-gratuita','sec-pedidos','sec-valor'],
+    labels: { parte1: 'Impetrante', parte2: 'Autoridade Coatora', juizo: 'Juízo / Tribunal' }
+  },
+  extrajudicial: {
+    pecas: [
+      { v:'notificacao', l:'Notificação Extrajudicial' },
+      { v:'procuracao', l:'Procuração' },
+      { v:'declaracao', l:'Declaração' },
+      { v:'contrato_simples', l:'Contrato Simples' },
+    ],
+    toolbars: ['DO OBJETO','DOS FUNDAMENTOS','DAS CONDIÇÕES','DAS DISPOSIÇÕES FINAIS'],
+    secoes: ['sec-poderes'],
+    labels: { parte1: 'Remetente / Declarante', parte2: 'Destinatário', juizo: 'Endereçamento (opcional)' }
+  }
+};
+
+let areaAtual = 'trabalhista';
+
+function setArea(area, btn) {
+  areaAtual = area;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  aplicarConfig(area);
+}
+
+function aplicarConfig(area) {
+  const cfg = CONFIG[area];
+
+  // Preenche select de tipos
+  const sel = document.getElementById('tipoPeca');
+  sel.innerHTML = cfg.pecas.map(p => `<option value="${p.v}">${p.l}</option>`).join('');
+
+  // Labels das partes
+  document.getElementById('label-parte1').innerHTML = cfg.labels.parte1 + ' <span class="req">*</span>';
+  document.getElementById('label-parte2').innerHTML = cfg.labels.parte2 + ' <span class="req">*</span>';
+  document.getElementById('label-juizo').innerHTML = cfg.labels.juizo + ' <span class="req">*</span>';
+
+  // Toolbar
+  const tb = document.getElementById('toolbar-sections');
+  tb.innerHTML = cfg.toolbars.map(t =>
+    `<button class="tool-btn" onclick="inserirSecao('${t}')">§ ${t.split(' ').map(w=>w[0]+w.slice(1).toLowerCase()).join(' ')}</button>`
+  ).join('');
+
+  // Seções opcionais
+  ['sec-local','sec-gratuita','sec-pedidos','sec-reqfinais','sec-valor','sec-poderes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('visible');
+  });
+  cfg.secoes.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('visible');
+  });
+
+  onTipoPecaChange();
+}
+
+function onTipoPecaChange() {
+  const tipo = document.getElementById('tipoPeca').value;
+  const isHC = tipo === 'hc';
+  const isMS = tipo === 'mandado_seguranca';
+  const isNotif = tipo === 'notificacao';
+  const isProc = tipo === 'procuracao';
+  const isPoderes = tipo === 'procuracao';
+  const isAcad = true; // sempre opcional
+
+  // Partes blocks
+  document.getElementById('partes-padrao').style.display = (isHC || isMS || isNotif || isProc) ? 'none' : 'block';
+  document.getElementById('partes-hc').style.display = isHC ? 'block' : 'none';
+  document.getElementById('partes-ms').style.display = isMS ? 'block' : 'none';
+  document.getElementById('partes-notif').style.display = isNotif ? 'block' : 'none';
+  document.getElementById('partes-proc').style.display = isProc ? 'block' : 'none';
+
+  // Poderes section
+  const secPoderes = document.getElementById('sec-poderes');
+  if (secPoderes) {
+    if (isPoderes) secPoderes.classList.add('visible');
+    else if (!CONFIG[areaAtual].secoes.includes('sec-poderes')) secPoderes.classList.remove('visible');
+  }
+
+  // Cabeçalho acadêmico (sempre disponível)
+  document.getElementById('field-academico').style.display = 'flex';
+  document.getElementById('field-academico2').style.display = 'flex';
+}
+
+/* ══════════════════════════════════════════
+   UTILITÁRIOS
+══════════════════════════════════════════ */
+function inserirSecao(titulo) {
+  const el = document.getElementById('corpo');
+  const pos = el.selectionStart;
+  const txt = `\n§ ${titulo}\n\n`;
+  el.value = el.value.slice(0, pos) + txt + el.value.slice(pos);
+  el.focus();
+  el.selectionStart = el.selectionEnd = pos + txt.length;
+}
+
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+function dataAtual() {
+  const d = new Date();
+  return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+}
+
+function formatarValor(v) {
+  if (!v) return '';
+  // Normaliza: remove R$, espaços extras
+  let limpo = v.replace(/R\$\s*/i, '').trim();
+  // Se já tem extenso entre parênteses, retorna como está
+  if (/\(/.test(limpo)) return `R$ ${limpo}`;
+  // Tenta formatar número
+  let num = limpo.replace(/\./g,'').replace(',','.');
+  let n = parseFloat(num);
+  if (!isNaN(n)) {
+    const fmt = n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    return `R$ ${fmt}`;
+  }
+  return `R$ ${limpo}`;
+}
+
+/* ══════════════════════════════════════════
+   PARSER DO CORPO
+══════════════════════════════════════════ */
+function parsearCorpo(texto) {
+  if (!texto.trim()) return '';
+  let html = '';
+  // Divide em blocos por seção (§)
+  const blocos = texto.split(/\n§\s+/);
+  blocos.forEach((bloco, i) => {
+    if (!bloco.trim()) return;
+    if (i === 0) {
+      // Bloco inicial sem título
+      renderBlocoTexto(bloco, false).forEach(h => html += h);
+    } else {
+      // Bloco com título de seção
+      const nl = bloco.indexOf('\n');
+      const titulo = nl === -1 ? bloco.trim() : bloco.slice(0, nl).trim();
+      const resto = nl === -1 ? '' : bloco.slice(nl + 1);
+      html += `<div class="doc-section-title">${titulo.toUpperCase()}</div>`;
+      renderBlocoTexto(resto, true).forEach(h => html += h);
+    }
+  });
+  return `<div class="doc-body">${html}</div>`;
+}
+
+function renderBlocoTexto(texto, temTitulo) {
+  const parts = [];
+  const paras = texto.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+  paras.forEach(p => {
+    // Detecta alínea (a), b), a. etc)
+    if (/^[a-z]\)\s|^[a-z]\.\s/.test(p)) {
+      // Agrupa alíneas
+      const linhas = p.split('\n').filter(l => l.trim());
+      let grupo = '';
+      linhas.forEach(linha => {
+        const m = linha.match(/^([a-z][\.\)])\s*(.*)/);
+        if (m) {
+          grupo += `<div class="alinea"><span class="alinea-letra">${m[1]}</span><span>${m[2]}</span></div>`;
+        } else {
+          grupo += `<p class="no-indent">${linha}</p>`;
+        }
+      });
+      parts.push(`<div class="doc-alineas">${grupo}</div>`);
+    } else {
+      // Parágrafo normal — une linhas simples
+      const unified = p.replace(/\n/g, ' ');
+      parts.push(`<p>${unified}</p>`);
+    }
+  });
+  return parts;
+}
+
+/* ══════════════════════════════════════════
+   GERADOR DE PEDIDOS
+══════════════════════════════════════════ */
+function gerarPedidos(texto, intro) {
+  if (!texto.trim()) return '';
+  const linhas = texto.split('\n').filter(l => l.trim());
+  let html = `<div class="doc-pedidos">`;
+  html += `<div class="doc-section-title">DOS PEDIDOS</div>`;
+  html += `<div class="doc-pedidos-intro">${intro || 'Ante o exposto, requer que Vossa Excelência:'}</div>`;
+  html += `<ol>`;
+  linhas.forEach(l => {
+    const limpa = l.replace(/^[-*\d.a-z)\s]+/, '').trim();
+    if (limpa) html += `<li>${limpa};</li>`;
+  });
+  html += `</ol></div>`;
+  return html;
+}
+
+/* ══════════════════════════════════════════
+   GERADOR DE REQUERIMENTOS FINAIS
+══════════════════════════════════════════ */
+function gerarReqFinais() {
+  const itens = [];
+  if (document.getElementById('chkProvas')?.checked)
+    itens.push({l:'PROVAS', t:'Requer a produção de todos os meios de prova em direito admitidos, especialmente documental, testemunhal e pericial (art. 818 da CLT/369 do CPC).'});
+  if (document.getElementById('chkNotificacao')?.checked)
+    itens.push({l:'NOTIFICAÇÃO', t:'Requer a notificação da Reclamada/Ré para comparecer à audiência nos termos da legislação processual vigente.'});
+  if (document.getElementById('chkJuros')?.checked)
+    itens.push({l:'JUROS E ATUALIZAÇÃO', t:'Requer a incidência de juros e correção monetária sobre todas as verbas deferidas.'});
+  if (document.getElementById('chkPrevidenciario')?.checked)
+    itens.push({l:'VERBAS PREVIDENCIÁRIAS E FISCAIS', t:'Requer a condenação da Reclamada ao recolhimento das contribuições previdenciárias e fiscais decorrentes das verbas deferidas, na forma da lei.'});
+  if (document.getElementById('chkHonorarios')?.checked)
+    itens.push({l:'HONORÁRIOS ADVOCATÍCIOS', t:'Requer a condenação em honorários advocatícios nos termos do art. 791-A da CLT / art. 85 do CPC.'});
+  if (document.getElementById('chkCitacao')?.checked)
+    itens.push({l:'CITAÇÃO', t:'Requer a citação do Réu para, querendo, contestar a presente ação, sob pena de revelia e confissão.'});
+  const outros = document.getElementById('outrosReq')?.value.trim();
+  if (outros) itens.push({l:'OUTROS', t: outros});
+
+  if (!itens.length) return '';
+  let html = `<div class="doc-req-finais"><div class="doc-section-title">REQUERIMENTOS FINAIS</div>`;
+  html += `<p class="no-indent">Requer ainda o Reclamante/Autor:</p>`;
+  itens.forEach(it => {
+    html += `<div class="req-item"><span class="req-label">${it.l}:</span> ${it.t}</div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+/* ══════════════════════════════════════════
+   GERADOR DE PODERES (procuração)
+══════════════════════════════════════════ */
+function gerarPoderes() {
+  const lista = [];
+  if (document.getElementById('poderGeral')?.checked) lista.push('os poderes <em>ad judicia</em> em geral, para o foro em geral');
+  if (document.getElementById('poderReceber')?.checked) lista.push('receber citação, intimação, notificação, receber e dar quitação');
+  if (document.getElementById('poderTransigir')?.checked) lista.push('transigir, acordar, firmar compromisso');
+  if (document.getElementById('poderDesistir')?.checked) lista.push('desistir, renunciar ao direito ou ao recurso');
+  if (document.getElementById('poderSubstabelecer')?.checked) lista.push('substabelecer esta com ou sem reserva de poderes');
+  if (document.getElementById('poderCLT')?.checked) lista.push('atuar nos termos do art. 791 da CLT');
+  const extras = document.getElementById('poderesExtras')?.value.trim();
+  if (extras) lista.push(extras);
+  return lista.length ? lista.join('; ') + '.' : '';
+}
+
+/* ══════════════════════════════════════════
+   FORMATAÇÃO PRINCIPAL
+══════════════════════════════════════════ */
+function formatarPeca() {
+  const tipo        = document.getElementById('tipoPeca').value;
+  const cabAcad     = document.getElementById('cabecalhoAcademico').value.trim();
+  const cabInteg    = document.getElementById('cabecalhoIntegrante').value.trim();
+  const juizo       = document.getElementById('juizo').value.trim();
+  const processo    = document.getElementById('processo').value.trim();
+  const corpo       = document.getElementById('corpo').value.trim();
+  const pedidos     = document.getElementById('pedidos')?.value.trim() || '';
+  const valor       = document.getElementById('valor')?.value.trim() || '';
+  const advogado    = document.getElementById('advogado').value.trim();
+  const oab         = document.getElementById('oab').value.trim();
+  const cidadeRaw   = document.getElementById('cidade').value.trim();
+  const dataRaw     = document.getElementById('data').value.trim();
+  const cidade      = cidadeRaw || 'São Paulo';
+  const dataStr     = dataRaw ? `${cidade}, ${dataRaw}.` : `${cidade}, ${dataAtual()}.`;
+
+  if (!corpo) { alert('Por favor, preencha o corpo da peça.'); return; }
+
+  // Nome da peça
+  const nomePeca = document.getElementById('tipoPeca').options[document.getElementById('tipoPeca').selectedIndex].text.toUpperCase();
+
+  let html = `<div class="petition-doc">`;
+
+  // ── Cabeçalho Acadêmico
+  if (cabAcad || cabInteg) {
+    html += `<div class="doc-academic-header">`;
+    if (cabAcad) html += `<strong>${cabAcad}</strong>`;
+    if (cabInteg) html += `<span>${cabInteg}</span>`;
+    html += `</div>`;
+  }
+
+  // ── Endereçamento
+  if (juizo) html += `<div class="doc-enderecamento">${juizo}.</div>`;
+
+  // ── Qualificação e Em face de (por tipo de peça)
+  if (tipo === 'hc') {
+    const paciente = document.getElementById('hcPaciente').value.trim();
+    const pacienteQ = document.getElementById('hcPacienteQualif').value.trim();
+    const impetrante = document.getElementById('hcImpetrante').value.trim();
+    const coatora = document.getElementById('hcCoatora').value.trim();
+    if (impetrante) html += `<div class="doc-qualificacao"><strong>${impetrante}</strong>, advogado(a) inscrito(a) na OAB, vem, respeitosamente, à presença de Vossa Excelência, com fundamento no art. 5°, LXVIII, da Constituição Federal e nos arts. 647 e seguintes do CPP, impetrar</div>`;
+    html += `<div class="doc-tipo-acao">HABEAS CORPUS</div>`;
+    if (paciente) html += `<div class="doc-em-face">em favor de <strong>${paciente}</strong>${pacienteQ ? ', ' + pacienteQ : ''}, apontando como autoridade coatora <strong>${coatora || '_________________'}</strong>, pelos fatos e fundamentos a seguir expostos:</div>`;
+
+  } else if (tipo === 'mandado_seguranca') {
+    const impt = document.getElementById('msImpetrante').value.trim();
+    const imptQ = document.getElementById('msImpetranteQualif').value.trim();
+    const coat = document.getElementById('msCoatora').value.trim();
+    if (impt) html += `<div class="doc-qualificacao"><strong>${impt}</strong>${imptQ ? ', ' + imptQ + ',' : ','} vem, respeitosamente, à presença de Vossa Excelência, com fundamento no art. 5°, LXIX, da Constituição Federal e na Lei n° 12.016/2009, impetrar</div>`;
+    html += `<div class="doc-tipo-acao">MANDADO DE SEGURANÇA</div>`;
+    if (coat) html += `<div class="doc-em-face">em face do ato coator praticado por <strong>${coat}</strong>, pelos fatos e fundamentos a seguir expostos:</div>`;
+
+  } else if (tipo === 'notificacao') {
+    const rem = document.getElementById('notifRemetente').value.trim();
+    const remQ = document.getElementById('notifRemetenteQualif').value.trim();
+    const dest = document.getElementById('notifDestinatario').value.trim();
+    const destQ = document.getElementById('notifDestinatarioQualif').value.trim();
+    html += `<div class="doc-tipo-acao">NOTIFICAÇÃO EXTRAJUDICIAL</div>`;
+    if (rem) html += `<div class="doc-qualificacao"><strong>${rem}</strong>${remQ ? ', ' + remQ + ',' : ','} vem, por meio desta, NOTIFICAR</div>`;
+    if (dest) html += `<div class="doc-em-face"><strong>${dest}</strong>${destQ ? ', ' + destQ + ',' : ','} nos termos que se seguem:</div>`;
+
+  } else if (tipo === 'procuracao') {
+    const outorgante = document.getElementById('procOutorgante').value.trim();
+    const outorganteQ = document.getElementById('procOutorganteQualif').value.trim();
+    const outorgado = document.getElementById('procOutorgado').value.trim();
+    const oabOutorgado = document.getElementById('procOabOutorgado').value.trim();
+    html += `<div class="doc-tipo-acao">PROCURAÇÃO</div>`;
+    if (outorgante) {
+      html += `<div class="doc-qualificacao"><strong>OUTORGANTE:</strong> <strong>${outorgante}</strong>${outorganteQ ? ', ' + outorganteQ + ',' : ','} pelo presente instrumento particular de procuração, nomeia e constitui seu bastante procurador(a):</div>`;
+    }
+    if (outorgado) {
+      html += `<div class="doc-qualificacao"><strong>OUTORGADO:</strong> <strong>${outorgado}</strong>${oabOutorgado ? ', ' + oabOutorgado + ',' : ','} a quem confere os poderes abaixo relacionados.</div>`;
+    }
+
+  } else {
+    // Padrão: trabalhista / cível / penal
+    const p1 = document.getElementById('parte1nome').value.trim();
+    const p1q = document.getElementById('parte1qualif').value.trim();
+    const p2 = document.getElementById('parte2nome').value.trim();
+    const p2q = document.getElementById('parte2qualif').value.trim();
+    const localPrest = document.getElementById('localPrestacao')?.value.trim() || '';
+
+    if (!p1 || !p2) { alert('Por favor, preencha as partes (Autor e Réu).'); return; }
+
+    const verboApresentacao = (tipo === 'contestacao_trab' || tipo === 'contestacao_civil') ? 'apresentar' : 'propor';
+    const prefixoTipo = (tipo === 'contestacao_trab' || tipo === 'contestacao_civil' || tipo === 'replica') ? 'a presente' : 'a presente';
+
+    html += `<div class="doc-qualificacao"><strong>${p1}</strong>${p1q ? ', ' + p1q + ',' : ','} por intermédio de seu(sua) advogado(a) e procurador(a) infra-assinado(a), vem respeitosamente à presença de Vossa Excelência, ${verboApresentacao} ${prefixoTipo}</div>`;
+
+    html += `<div class="doc-tipo-acao">${nomePeca}`;
+    if (processo) html += `<br><span style="font-size:12px;font-weight:400;letter-spacing:0.06em;">Processo nº ${processo}</span>`;
+    html += `</div>`;
+
+    html += `<div class="doc-em-face">em face de <strong>${p2}</strong>${p2q ? ', ' + p2q + ',' : ','} pelas razões de fato e de direito a seguir expostas:</div>`;
+
+    // Local prestação (trabalhista)
+    if (localPrest) {
+      html += `<div class="doc-section-title">LOCAL DA PRESTAÇÃO DE SERVIÇOS</div>`;
+      html += `<div class="doc-body"><p>O último endereço de labor do(a) Reclamante foi na unidade da Reclamada situada em <strong>${localPrest}</strong>, pelo que requer a tramitação do feito nesta comarca.</p></div>`;
+    }
+
+    // Justiça Gratuita
+    if (document.getElementById('chkGratuita')?.checked) {
+      html += `<div class="doc-section-title">DA JUSTIÇA GRATUITA</div>`;
+      html += `<div class="doc-body"><p>O(A) Reclamante/Autor(a) não possui condições financeiras suficientes para suportar as custas desta ação, tampouco honorários advocatícios, sem prejuízo do seu sustento alimentar e de sua família, pelo que pugna pelo deferimento dos benefícios da Justiça Gratuita, nos termos do art. 790, §§ 3° e 4° da CLT e da Lei 1.060/50.</p></div>`;
+    }
+
+    // Tutela de Urgência
+    if (document.getElementById('chkUrgencia')?.checked) {
+      html += `<div class="doc-section-title">DA TUTELA DE URGÊNCIA</div>`;
+      html += `<div class="doc-body"><p>Presentes os requisitos da probabilidade do direito e o perigo de dano ou risco ao resultado útil do processo, nos termos do art. 300 do CPC, requer a concessão de tutela de urgência.</p></div>`;
+    }
+  }
+
+  // ── Corpo principal
+  html += parsearCorpo(corpo);
+
+  // ── Poderes (procuração)
+  if (tipo === 'procuracao') {
+    const poderes = gerarPoderes();
+    if (poderes) {
+      html += `<div class="doc-section-title">DOS PODERES</div>`;
+      html += `<div class="doc-body"><p>São conferidos ao outorgado os seguintes poderes: ${poderes}</p></div>`;
+    }
+  }
+
+  // ── Pedidos (lista rápida)
+  if (pedidos) html += gerarPedidos(pedidos);
+
+  // ── Requerimentos Finais
+  html += gerarReqFinais();
+
+  // ── Termos
+  html += `<div class="doc-termos"><p class="no-indent" style="text-indent:0">Nestes termos, pede deferimento.</p></div>`;
+
+  // ── Valor da Causa
+  if (valor) {
+    html += `<div class="doc-valor">Dá-se à causa o valor de <strong>${formatarValor(valor)}</strong>, para fins legais.</div>`;
+  }
+
+  // ── Fechamento
+  html += `<div class="doc-fechamento">`;
+  html += `<div class="doc-local-data">${dataStr}</div>`;
+  if (advogado || oab) {
+    html += `<div class="doc-assinatura-block"><div class="doc-assinatura-line">`;
+    if (advogado) html += `<div class="doc-advogado">${advogado}</div>`;
+    if (oab)      html += `<div class="doc-oab">${oab}</div>`;
+    html += `</div></div>`;
+  }
+  html += `</div>`;
+
+  html += `</div>`; // end petition-doc
+
+  document.getElementById('placeholderHint').style.display = 'none';
+  const out = document.getElementById('docOutput');
+  out.style.display = 'block';
+  out.innerHTML = html;
+  document.getElementById('previewScroll').scrollTop = 0;
+}
+
+/* ══════════════════════════════════════════
+   UTILITÁRIOS UI
+══════════════════════════════════════════ */
+function limpar() {
+  if (!confirm('Limpar todos os campos?')) return;
+  document.querySelectorAll('#formPanel input, #formPanel textarea').forEach(el => el.value = '');
+  document.querySelectorAll('#formPanel input[type=checkbox]').forEach(el => el.checked = false);
+  document.getElementById('docOutput').style.display = 'none';
+  document.getElementById('placeholderHint').style.display = 'flex';
+}
+
+function copiarTexto() {
+  const doc = document.querySelector('.petition-doc');
+  if (!doc) { alert('Formate a peça primeiro.'); return; }
+  navigator.clipboard.writeText(doc.innerText).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  });
+}
+
+
+/* ══════════════════════════════════════════
+   AUTH — Sistema de Login
+   Preparado para integração com Supabase:
+   substituir as funções doLogin / doRegister /
+   doForgot / doLogout pelo SDK @supabase/supabase-js
+══════════════════════════════════════════ */
+
+/* ── Simulação de banco em memória (substituir por Supabase) ── */
+const AUTH_KEY = 'lex_users';
+const SESSION_KEY = 'lex_session';
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(AUTH_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveUsers(u) { localStorage.setItem(AUTH_KEY, JSON.stringify(u)); }
+function getSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch(e) { return null; }
+}
+function saveSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+/* ── Painel switcher ── */
+function showPanel(id) {
+  document.querySelectorAll('.auth-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  ['loginError','registerError','registerSuccess','forgotError','forgotSuccess'].forEach(function(eid){
+    var el = document.getElementById(eid); if(el){ el.classList.remove('show'); el.textContent = ''; }
+  });
+}
+
+function showAuthError(id, msg) {
+  var el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+}
+function showAuthSuccess(id, msg) {
+  var el = document.getElementById(id);
+  el.textContent = msg; el.classList.add('show');
+}
+
+/* ── LOGIN ──
+   Para Supabase: supabase.auth.signInWithPassword({ email, password }) */
+function doLogin() {
+  var email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  var pass  = document.getElementById('loginPass').value;
+  if (!email || !pass) { showAuthError('loginError', 'Preencha e-mail e senha.'); return; }
+
+  var users = getUsers();
+  var user  = users.find(function(u){ return u.email === email && u.pass === btoa(pass); });
+  if (!user) { showAuthError('loginError', 'E-mail ou senha incorretos.'); return; }
+
+  var session = { id: user.id, email: user.email, nome: user.nome, plano: user.plano, createdAt: user.createdAt };
+  saveSession(session);
+  enterApp(session);
+}
+
+/* ── CADASTRO ──
+   Para Supabase: supabase.auth.signUp({ email, password }) + salvar nome na tabela profiles */
+function doRegister() {
+  var nome  = document.getElementById('regNome').value.trim();
+  var email = document.getElementById('regEmail').value.trim().toLowerCase();
+  var pass  = document.getElementById('regPass').value;
+  var pass2 = document.getElementById('regPass2').value;
+
+  if (!nome || !email || !pass || !pass2) { showAuthError('registerError', 'Preencha todos os campos.'); return; }
+  if (!email.includes('@') || !email.includes('.')) { showAuthError('registerError', 'E-mail inválido.'); return; }
+  if (pass.length < 6) { showAuthError('registerError', 'A senha deve ter pelo menos 6 caracteres.'); return; }
+  if (pass !== pass2) { showAuthError('registerError', 'As senhas não coincidem.'); return; }
+
+  var users = getUsers();
+  if (users.find(function(u){ return u.email === email; })) {
+    showAuthError('registerError', 'Este e-mail já está cadastrado. Faça login.'); return;
+  }
+
+  var now = new Date().toISOString();
+  var newUser = {
+    id: 'u_' + Date.now(),
+    nome: nome,
+    email: email,
+    pass: btoa(pass),
+    plano: 'gratuito',
+    createdAt: now,
+    trialDays: 7
+  };
+  users.push(newUser);
+  saveUsers(users);
+
+  showAuthSuccess('registerSuccess', '✓ Conta criada! Entrando automaticamente…');
+  setTimeout(function(){
+    var session = { id: newUser.id, email: newUser.email, nome: newUser.nome, plano: newUser.plano, createdAt: newUser.createdAt, trialDays: newUser.trialDays };
+    saveSession(session);
+    enterApp(session);
+  }, 1200);
+}
+
+/* ── RECUPERAR SENHA ──
+   Para Supabase: supabase.auth.resetPasswordForEmail(email) */
+function doForgot() {
+  var email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+  if (!email) { showAuthError('forgotError', 'Informe seu e-mail.'); return; }
+  var users = getUsers();
+  var user  = users.find(function(u){ return u.email === email; });
+  if (!user) { showAuthError('forgotError', 'E-mail não encontrado. Verifique ou crie uma conta.'); return; }
+  showAuthSuccess('forgotSuccess', '✓ Link de recuperação enviado para ' + email + '. Verifique sua caixa de entrada.');
+}
+
+/* ── LOGOUT ── */
+function doLogout() {
+  clearSession();
+  document.getElementById('userMenuWrap').style.display = 'none';
+  document.getElementById('trialBanner').classList.add('hidden');
+  showPanel('panelLogin');
+  document.getElementById('authOverlay').classList.remove('hidden');
+  closeUserMenu();
+}
+
+/* ── ENTRAR NO APP ── */
+function enterApp(session) {
+  document.getElementById('authOverlay').classList.add('hidden');
+
+  // Preencher menu do usuário
+  var firstName = (session.nome || 'Usuário').split(' ')[0];
+  document.getElementById('menuName').textContent = session.nome || 'Usuário';
+  document.getElementById('menuEmail').textContent = session.email;
+  document.getElementById('userBadgeLabel').textContent = session.plano === 'pro' ? '⭐ Pro' : session.plano === 'basico' ? '✓ Básico' : 'Gratuito';
+  document.getElementById('userMenuWrap').style.display = 'flex';
+
+  // Trial banner
+  if (session.plano === 'gratuito') {
+    var trialDays = session.trialDays || 7;
+    var createdAt = new Date(session.createdAt);
+    var now = new Date();
+    var diffDays = Math.floor((now - createdAt) / (1000*60*60*24));
+    var remaining = Math.max(0, trialDays - diffDays);
+    if (remaining < trialDays) {
+      document.getElementById('trialDays').textContent = remaining;
+      document.getElementById('trialBanner').classList.remove('hidden');
+    }
+  }
+}
+
+/* ── USER MENU TOGGLE ── */
+function toggleUserMenu() {
+  document.getElementById('userMenu').classList.toggle('open');
+}
+function closeUserMenu() {
+  document.getElementById('userMenu').classList.remove('open');
+}
+document.addEventListener('click', function(e){
+  var wrap = document.getElementById('userMenuWrap');
+  if (wrap && !wrap.contains(e.target)) closeUserMenu();
+});
+
+/* ── PLANOS ── */
+function openPlanos() { document.getElementById('planosModal').classList.add('open'); }
+function closePlanos() { document.getElementById('planosModal').classList.remove('open'); }
+function selectPlan(plan) {
+  /* Para Supabase: integrar Stripe / gateway de pagamento */
+  alert('Em breve: integração de pagamento. Plano escolhido: ' + plan);
+  closePlanos();
+}
+
+/* ── PERFIL ── */
+function openPerfil() {
+  closeUserMenu();
+  var s = getSession();
+  if (!s) return;
+  var novoNome = prompt('Seu nome:', s.nome);
+  if (novoNome && novoNome.trim()) {
+    var users = getUsers();
+    var idx = users.findIndex(function(u){ return u.id === s.id; });
+    if (idx > -1) { users[idx].nome = novoNome.trim(); saveUsers(users); }
+    s.nome = novoNome.trim(); saveSession(s);
+    document.getElementById('menuName').textContent = s.nome;
+  }
+}
+
+/* ── AUTO-LOGIN na abertura ── */
+(function() {
+  var session = getSession();
+  if (session) {
+    enterApp(session);
+  }
+})();
+
+/* ══ INIT ══ */
+aplicarConfig('trabalhista');
+
+/* ══════════════════════════════════════════
+   EXPORTAÇÃO PDF
+   Usa html2pdf.js — gera PDF A4 com margens
+   de tribunal (3cm superior/esquerda, 2cm demais)
+══════════════════════════════════════════ */
+function exportarPDF() {
+  var doc = document.querySelector('.petition-doc');
+  if (!doc) { alert('Formate a peça primeiro antes de exportar.'); return; }
+
+  var btn = document.getElementById('btnPDF');
+  btn.disabled = true;
+  btn.textContent = '⏳ Gerando...';
+
+  // Clonar para aplicar estilos de impressão sem alterar o DOM
+  var clone = doc.cloneNode(true);
+  clone.style.cssText = [
+    'font-family: Times New Roman, serif',
+    'font-size: 12pt',
+    'line-height: 1.8',
+    'color: #000',
+    'background: #fff',
+    'padding: 0',
+    'margin: 0',
+    'max-width: 100%',
+    'width: 100%',
+  ].join(';');
+
+  // Garantir que parágrafos tenham recuo e justificação
+  clone.querySelectorAll('p').forEach(function(p) {
+    p.style.textIndent = '2.5cm';
+    p.style.textAlign = 'justify';
+    p.style.marginBottom = '6pt';
+    p.style.fontSize = '12pt';
+    p.style.fontFamily = 'Times New Roman, serif';
+    p.style.lineHeight = '1.8';
+  });
+  clone.querySelectorAll('.doc-section-title, .doc-tipo-acao, .doc-header').forEach(function(el) {
+    el.style.fontFamily = 'Times New Roman, serif';
+    el.style.fontSize = '12pt';
+    el.style.textAlign = 'center';
+    el.style.fontWeight = 'bold';
+    el.style.textTransform = 'uppercase';
+    el.style.marginBottom = '8pt';
+  });
+  clone.querySelectorAll('.doc-assinatura-block').forEach(function(el) {
+    el.style.marginTop = '48pt';
+    el.style.textAlign = 'center';
+  });
+  clone.querySelectorAll('.doc-local-data').forEach(function(el) {
+    el.style.textAlign = 'right';
+    el.style.marginTop = '32pt';
+  });
+
+  // Obter nome do processo para nomear o arquivo
+  var processo = (document.getElementById('inputProcesso') || {}).value || '';
+  var tipo = (document.getElementById('selectTipo') || {}).value || 'peca';
+  var filename = (tipo + (processo ? '_' + processo.replace(/[^a-zA-Z0-9]/g,'_') : '') + '.pdf').toLowerCase();
+
+  var opt = {
+    margin:       [30, 20, 20, 30], // top, right, bottom, left — em mm (normas tribunais)
+    filename:     filename,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2, useCORS: true, logging: false },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+  };
+
+  html2pdf().set(opt).from(clone).save().then(function() {
+    btn.disabled = false;
+    btn.textContent = '📄 PDF';
+    // Toast
+    var t = document.getElementById('toast');
+    t.textContent = '✓ PDF exportado com sucesso!';
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); t.textContent = '✓ Texto copiado!'; }, 3000);
+  }).catch(function(err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.textContent = '📄 PDF';
+    alert('Erro ao gerar PDF. Tente usar o botão Imprimir como alternativa.');
+  });
+}
+
+/* ══════════════════════════════════════════
+   EXPORTAÇÃO DOCX
+   Usa docx.js — gera .docx com estilos jurídicos,
+   recuo ABNT, margens e cabeçalho/rodapé
+══════════════════════════════════════════ */
+function exportarDOCX() {
+  if (typeof docx === 'undefined') {
+    alert('Biblioteca DOCX ainda carregando. Aguarde alguns segundos e tente novamente.');
+    return;
+  }
+  var doc = document.querySelector('.petition-doc');
+  if (!doc) { alert('Formate a peça primeiro antes de exportar.'); return; }
+
+  var btn = document.getElementById('btnDOCX');
+  btn.disabled = true;
+  btn.textContent = '⏳ Gerando...';
+
+  try {
+    var paragraphs = [];
+    var nodes = doc.querySelectorAll('p, .doc-section-title, .doc-tipo-acao, .doc-qualificacao, .doc-em-face, .doc-enderecamento, .doc-local-data, .doc-advogado, .doc-oab, .doc-valor, .doc-termos p, .doc-assinatura-line > div');
+
+    var twip = function(cm) { return Math.round(cm * 567); }; // 1cm = 567 twips
+
+    nodes.forEach(function(node) {
+      var text = node.innerText || node.textContent || '';
+      text = text.trim();
+      if (!text) return;
+
+      var isTitle = node.classList.contains('doc-section-title') || node.classList.contains('doc-tipo-acao');
+      var isCenter = node.classList.contains('doc-enderecamento') || node.classList.contains('doc-local-data') || node.classList.contains('doc-advogado') || node.classList.contains('doc-oab');
+      var isRight = node.classList.contains('doc-local-data');
+
+      var alignment = isTitle ? docx.AlignmentType.CENTER
+                    : isRight ? docx.AlignmentType.RIGHT
+                    : isCenter ? docx.AlignmentType.CENTER
+                    : docx.AlignmentType.JUSTIFIED;
+
+      var indent = (!isTitle && !isCenter && !isRight && node.tagName === 'P')
+        ? { firstLine: twip(2.5) }
+        : {};
+
+      paragraphs.push(new docx.Paragraph({
+        children: [
+          new docx.TextRun({
+            text: text,
+            bold: isTitle,
+            size: isTitle ? 26 : 24, // 13pt títulos, 12pt corpo (em half-points)
+            font: 'Times New Roman',
+          })
+        ],
+        alignment: alignment,
+        indent: indent,
+        spacing: { line: 360, lineRule: docx.LineRuleType.AUTO, after: isTitle ? 120 : 60 },
+      }));
+    });
+
+    if (paragraphs.length === 0) {
+      btn.disabled = false;
+      btn.textContent = '📝 DOCX';
+      alert('Nenhum conteúdo encontrado. Formate a peça primeiro.');
+      return;
+    }
+
+    var processo = (document.getElementById('inputProcesso') || {}).value || '';
+    var tipo = (document.getElementById('selectTipo') || {}).value || 'peca';
+    var filename = (tipo + (processo ? '_' + processo.replace(/[^a-zA-Z0-9]/g,'_') : '') + '.docx').toLowerCase();
+
+    var document_obj = new docx.Document({
+      styles: {
+        default: {
+          document: {
+            run: { font: 'Times New Roman', size: 24 },
+          },
+        },
+      },
+      sections: [{
+        properties: {
+          page: {
+            margin: {
+              top:    twip(3),   // 3cm superior (padrão tribunais)
+              bottom: twip(2),   // 2cm inferior
+              left:   twip(3),   // 3cm esquerda
+              right:  twip(2),   // 2cm direita
+            },
+          },
+        },
+        children: paragraphs,
+      }],
+    });
+
+    docx.Packer.toBlob(document_obj).then(function(blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      btn.disabled = false;
+      btn.textContent = '📝 DOCX';
+      var t = document.getElementById('toast');
+      t.textContent = '✓ DOCX exportado com sucesso!';
+      t.classList.add('show');
+      setTimeout(function(){ t.classList.remove('show'); t.textContent = '✓ Texto copiado!'; }, 3000);
+    });
+  } catch(err) {
+    console.error('Erro DOCX:', err);
+    btn.disabled = false;
+    btn.textContent = '📝 DOCX';
+    alert('Erro ao gerar DOCX: ' + err.message);
+  }
+}
+
+
+/* ══════════════════════════════════════════
+   BUSCADOR DE LEIS
+══════════════════════════════════════════ */
+var LEIS_RAPIDAS = [
+  {label:'CLT',     url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm',                        desc:'Consolidação das Leis do Trabalho'},
+  {label:'CF/88',   url:'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',                  desc:'Constituição Federal'},
+  {label:'CC/2002', url:'https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm',                  desc:'Código Civil'},
+  {label:'CP',      url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm',               desc:'Código Penal'},
+  {label:'CPC',     url:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm',              desc:'Código de Processo Civil'},
+  {label:'CPP',     url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689.htm',               desc:'Código de Processo Penal'},
+  {label:'CDC',     url:'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm',                        desc:'Código de Defesa do Consumidor'},
+  {label:'CTN',     url:'https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm',                        desc:'Código Tributário Nacional'},
+  {label:'ECA',     url:'https://www.planalto.gov.br/ccivil_03/leis/l8069.htm',                                 desc:'Estatuto da Criança e do Adolescente'},
+  {label:'LGPD',    url:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',              desc:'Lei Geral de Proteção de Dados'},
+  {label:'LINDB',   url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del4657compilado.htm',               desc:'Lei de Introdução às Normas do Direito Brasileiro'},
+  {label:'8.666',   url:'https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm',                             desc:'Lei de Licitações (antiga)'},
+];
+
+var LEIS_DB = [
+  {label:'CLT', url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm', desc:'Consolidação das Leis do Trabalho', tags:'clt trabalho trabalhista empregado empregador jornada salario ferias rescisao aviso previo fgts hora extra adicional insalubridade vinculo empregaticio demissao admissao carteira'},
+  {label:'CF/88', url:'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm', desc:'Constituição Federal de 1988', tags:'constituicao federal direito fundamental emenda mandado seguranca habeas corpus habeas data acao popular dignidade humana liberdade igualdade'},
+  {label:'CC/2002', url:'https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm', desc:'Código Civil', tags:'codigo civil contrato negocio juridico obrigacao responsabilidade civil posse propriedade familia heranca successao testamento dano moral'},
+  {label:'CP', url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm', desc:'Código Penal', tags:'codigo penal crime delito pena prisao furto roubo homicidio lesao corporal estelionato corrupcao peculato ameaca injuria calunias'},
+  {label:'CPC/2015', url:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13105.htm', desc:'Código de Processo Civil', tags:'codigo processo civil peticao inicial contestacao sentenca apelacao agravo embargos execucao citacao tutela urgencia antecipada cautelar'},
+  {label:'CPP', url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689.htm', desc:'Código de Processo Penal', tags:'codigo processo penal inquerito denuncia queixa instrucao criminal juri flagrante preso cautelar prisao preventiva'},
+  {label:'CDC', url:'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm', desc:'Código de Defesa do Consumidor', tags:'codigo defesa consumidor relacao consumo fornecedor vicio defeito procon propaganda enganosa pratica abusiva produto servico'},
+  {label:'CTN', url:'https://www.planalto.gov.br/ccivil_03/leis/l5172compilado.htm', desc:'Código Tributário Nacional', tags:'codigo tributario tributo imposto taxa contribuicao fato gerador lancamento credito fiscal isencao'},
+  {label:'ECA', url:'https://www.planalto.gov.br/ccivil_03/leis/l8069.htm', desc:'Estatuto da Criança e do Adolescente', tags:'eca crianca adolescente menor infrator medida socioeducativa adocao guarda tutela conselho tutelar vara infancia'},
+  {label:'LINDB', url:'https://www.planalto.gov.br/ccivil_03/decreto-lei/del4657compilado.htm', desc:'Lei de Introdução às Normas do Direito Brasileiro', tags:'lindb vigencia eficacia retroatividade costume analogia equidade norma direito'},
+  {label:'Lei Maria da Penha (11.340/06)', url:'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm', desc:'Violência doméstica e familiar contra a mulher', tags:'maria da penha violencia domestica familiar mulher genero feminicidio medida protetiva agressor delegacia'},
+  {label:'Lei 13.467/17 — Reforma Trabalhista', url:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13467.htm', desc:'Reforma Trabalhista', tags:'reforma trabalhista terceirizacao home office teletrabalho negociado legislado banco horas'},
+  {label:'Lei 8.429/92 — Improbidade', url:'https://www.planalto.gov.br/ccivil_03/leis/l8429.htm', desc:'Improbidade Administrativa', tags:'improbidade administrativa agente publico enriquecimento ilicito dano erario moralidade'},
+  {label:'FGTS (Lei 8.036/90)', url:'https://www.planalto.gov.br/ccivil_03/leis/l8036compilada.htm', desc:'Fundo de Garantia do Tempo de Serviço', tags:'fgts fundo garantia tempo servico deposito saldo conta vinculada saque rescisao multa'},
+  {label:'LGPD (Lei 13.709/18)', url:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm', desc:'Lei Geral de Proteção de Dados', tags:'lgpd dados pessoais protecao privacidade titular consentimento anpd vazamento'},
+  {label:'Lei 9.099/95 — Juizados Especiais', url:'https://www.planalto.gov.br/ccivil_03/leis/l9099.htm', desc:'Juizados Especiais Cíveis e Criminais', tags:'juizado especial civel criminal jecrim pequenas causas conciliacao transacao penal'},
+  {label:'Lei 8.112/90 — Servidor Público', url:'https://www.planalto.gov.br/ccivil_03/leis/l8112cons.htm', desc:'Regime Jurídico dos Servidores Públicos Federais', tags:'servidor publico federal cargo efetivo estabilidade licenca aposentadoria processo administrativo disciplinar pad'},
+  {label:'Lei 9.307/96 — Arbitragem', url:'https://www.planalto.gov.br/ccivil_03/leis/l9307.htm', desc:'Lei de Arbitragem', tags:'arbitragem arbitral compromisso clausula arbitro sentenca arbitral'},
+  {label:'Lei 9.605/98 — Crimes Ambientais', url:'https://www.planalto.gov.br/ccivil_03/leis/l9605.htm', desc:'Lei de Crimes Ambientais', tags:'crime ambiental meio ambiente flora fauna poluicao desmatamento ibama area protegida'},
+  {label:'Lei 14.133/21 — Nova Licitação', url:'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm', desc:'Nova Lei de Licitações e Contratos Administrativos', tags:'licitacao contrato administrativo pregao dispensa inexigibilidade concorrencia nova lei'},
+  {label:'Lei 8.213/91 — Previdência Social', url:'https://www.planalto.gov.br/ccivil_03/leis/l8213compilado.htm', desc:'Benefícios da Previdência Social', tags:'previdencia social inss beneficio aposentadoria auxilio doenca invalidez pensao morte acidente trabalho'},
+  {label:'Súmula 331 TST', url:'https://www.tst.jus.br/sumulas', desc:'Terceirização lícita e responsabilidade subsidiária', tags:'sumula 331 tst terceirizacao responsabilidade subsidiaria tomador servico'},
+  {label:'Súmula 425 TST', url:'https://www.tst.jus.br/sumulas', desc:'Jus postulandi — limite recursal no TST', tags:'sumula 425 tst jus postulandi recurso trt'},
+  {label:'Lei 12.506/11 — Aviso Prévio', url:'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm', desc:'Aviso Prévio Proporcional ao Tempo de Serviço', tags:'aviso previo proporcional tempo servico dias trabalhista'},
+  {label:'Lei 8.666/93 — Licitações', url:'https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm', desc:'Lei de Licitações e Contratos (antiga)', tags:'licitacao contrato administrativo concorrencia tomada preco convite dispensa inexigibilidade'},
+];
+
+var _leisQuery = '';
+
+function _normLei(s) {
+  return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function buscarLeis(q) {
+  _leisQuery = (q || '').trim();
+  renderLeisBody();
+}
+
+function renderLeisBody() {
+  var body = document.getElementById('leisBody');
+  if (!body) return;
+
+  var chipsHtml = '<div class="leis-chips">' +
+    LEIS_RAPIDAS.map(function(l){
+      return '<button class="lei-chip" onclick="window.open(\''+l.url+'\',\'_blank\')" title="'+l.desc+'">'+l.label+'</button>';
+    }).join('') + '</div>';
+
+  var html = '<div class="leis-search-row">' +
+    '<input id="leisInput" placeholder="Ex: rescisão, habeas corpus, FGTS…" value="'+_leisQuery.replace(/"/g,'&quot;')+'" ' +
+    'onkeydown="if(event.key===\'Enter\')buscarLeis(this.value)">' +
+    '<button onclick="buscarLeis(document.getElementById(\'leisInput\').value)">&#128269;</button>' +
+    '</div>' + chipsHtml;
+
+  if (_leisQuery) {
+    var qn = _normLei(_leisQuery);
+    var words = qn.split(/\s+/).filter(function(w){ return w.length > 1; });
+    var scored = LEIS_DB.map(function(l){
+      var hay = _normLei((l.label||'')+' '+(l.desc||'')+' '+(l.tags||''));
+      var score = 0;
+      words.forEach(function(w){ if(hay.indexOf(w)>-1) score++; });
+      if(hay.indexOf(qn)>-1) score += words.length * 2;
+      if(_normLei(l.label).indexOf(qn)>-1) score += 3;
+      return {label:l.label, desc:l.desc, url:l.url, score:score};
+    }).filter(function(l){
+      var min = words.length <= 1 ? 1 : Math.ceil(words.length * 0.5);
+      return l.score >= min;
+    }).sort(function(a,b){ return b.score - a.score; });
+
+    if (scored.length) {
+      html += '<div class="leis-section-label">'+scored.length+' resultado(s)</div>';
+      scored.forEach(function(r){
+        html += '<div class="lei-result" onclick="window.open(\''+r.url+'\',\'_blank\')">' +
+          '<div class="lei-result-title">&#128220; '+r.label+'</div>' +
+          '<div class="lei-result-desc">'+r.desc+'</div></div>';
+      });
+    } else {
+      html += '<div class="leis-section-label">Nenhuma lei local — tente a busca externa abaixo</div>';
+    }
+
+    html += '<div class="leis-section-label" style="margin-top:14px;">BUSCA EXTERNA</div>';
+    var eq = encodeURIComponent(_leisQuery);
+    [
+      {title:'&#128269; Planalto (Google)', url:'https://www.google.com/search?q='+eq+'+site:planalto.gov.br', desc:'Legislação federal — planalto.gov.br'},
+      {title:'&#9878; Jurisprudência TST', url:'https://jurisprudencia.tst.jus.br/#query='+eq, desc:'Acórdãos, súmulas e OJs do TST'},
+      {title:'&#128218; Jurisprudência STJ', url:'https://scon.stj.jus.br/SCON/pesquisar.jsp?b=ACOR&livre='+eq, desc:'Superior Tribunal de Justiça'},
+      {title:'&#9878; Jurisprudência STF', url:'https://jurisprudencia.stf.jus.br/pages/search?base=acordaos&pesquisa_inteiro_teor=false&sinonimo=true&plural=true&radicais=false&buscaExata=false&page=1&pageSize=10&queryString='+eq, desc:'Supremo Tribunal Federal'},
+    ].forEach(function(r){
+      html += '<div class="lei-result external" onclick="window.open(\''+r.url+'\',\'_blank\')">' +
+        '<div class="lei-result-title">'+r.title+'</div>' +
+        '<div class="lei-result-desc">'+r.desc+'</div></div>';
+    });
+  } else {
+    html += '<div class="leis-section-label">ACESSO RÁPIDO</div>' +
+      '<div class="leis-empty">Clique nos atalhos acima ou busque por termos como ' +
+      '<code>rescisão</code>, <code>tutela urgência</code>, <code>habeas corpus</code>, <code>FGTS</code>, <code>improbidade</code>.</div>';
+  }
+
+  body.innerHTML = html;
+  var inp = document.getElementById('leisInput');
+  if (inp) setTimeout(function(){ inp.focus(); }, 50);
+}
+
+function openLeis() {
+  document.getElementById('leisOverlay').classList.add('open');
+  document.getElementById('leisDrawer').classList.add('open');
+  renderLeisBody();
+}
+function closeLeis() {
+  document.getElementById('leisOverlay').classList.remove('open');
+  document.getElementById('leisDrawer').classList.remove('open');
+}
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeLeis();
+});
+
+
+/* ══════════════════════════════════════════
+   MODELOS JURÍDICOS
+   Baseado nos modelos do PDF anexado
+══════════════════════════════════════════ */
+var MODELOS_DB = {
+  trabalhista: [
+    {
+      id:'recl-trab', title:'Reclamação Trabalhista',
+      desc:'Ação para reconhecimento de vínculo, verbas rescisórias, FGTS e indenizações.',
+      tipo:'trabalhista', peca:'reclamacaoTrabalhista',
+      corpo:`I – DOS FATOS
+
+O(A) Reclamante foi admitido(a) em ___ e demitido(a) em ___, exercendo a função de ___, cumprindo jornada de ___ horas diárias, de segunda a ___, mediante salário mensal de R$ ___.
+
+Durante o pacto laboral, a Reclamada deixou de cumprir diversas obrigações trabalhistas, notadamente:
+
+___ (descreva os fatos — horas extras não pagas, assédio, falta de registro, etc.)
+
+II – DO DIREITO
+
+A relação empregatícia restou caracterizada nos termos dos arts. 2º e 3º da CLT, presentes os requisitos de pessoalidade, onerosidade, habitualidade e subordinação jurídica.
+
+Os pedidos formulados encontram amparo na Consolidação das Leis do Trabalho, na Constituição Federal (art. 7º) e na jurisprudência consolidada do Colendo TST.`,
+      pedidos:`Reconhecimento do vínculo empregatício (arts. 2º e 3º da CLT)
+Pagamento de saldo de salário
+Aviso prévio (proporcional — Lei 12.506/11)
+13º salário proporcional
+Férias + 1/3 constitucionais
+FGTS + multa de 40% (art. 18 da Lei 8.036/90)
+Horas extras e reflexos (art. 59 da CLT)
+Indenização por danos morais
+Honorários advocatícios (art. 791-A da CLT)`
+    },
+    {
+      id:'cont-trab', title:'Contestação Trabalhista',
+      desc:'Defesa do empregador com preliminares, mérito e pedido de improcedência.',
+      tipo:'trabalhista', peca:'contestacaoTrabalhista',
+      corpo:`I – SÍNTESE DA INICIAL
+
+A Reclamante postula o reconhecimento de ___ e pagamento de ___.
+
+II – DAS PRELIMINARES
+
+2.1 Da prescrição bienal (art. 7º, XXIX da CF/88 e art. 11 da CLT)
+
+Requer o reconhecimento da prescrição dos créditos anteriores a ___.
+
+2.2 Da inépcia da inicial
+
+___ (se aplicável)
+
+III – DO MÉRITO
+
+A Reclamada impugna especificamente cada pedido formulado:
+
+3.1 Do vínculo empregatício — ___ (fatos que demonstram ausência de subordinação ou vínculo lícito)
+
+3.2 Das verbas rescisórias — Os documentos colacionados demonstram o correto pagamento.
+
+3.3 Das horas extras — A jornada era contratual e devidamente compensada.`,
+      pedidos:`Acolhimento das preliminares arguidas
+Improcedência total dos pedidos formulados na inicial
+Condenação da Reclamante ao pagamento de honorários advocatícios (art. 791-A da CLT)
+Produção de todas as provas admitidas em Direito`
+    },
+    {
+      id:'emb-decl-trab', title:'Embargos de Declaração (Trabalhista)',
+      desc:'Para sanar omissão, obscuridade ou contradição em decisão judicial.',
+      tipo:'trabalhista', peca:'embargosTrabalhista',
+      corpo:`I – DA TEMPESTIVIDADE
+
+Os presentes embargos são tempestivos, interpostos no prazo legal de 5 dias úteis (art. 897-A da CLT).
+
+II – DO CABIMENTO
+
+O v. acórdão/sentença de fls. ___ contém as seguintes omissões/obscuridades/contradições que justificam o acolhimento dos presentes embargos:
+
+2.1 Da omissão quanto a ___
+
+Vossa Excelência deixou de se manifestar expressamente sobre ___, ponto sobre o qual houve expressa arguição e que é determinante para o julgamento da causa.
+
+2.2 Da contradição quanto a ___
+
+No item ___ o julgado afirma que ___, enquanto no item ___ consta que ___, havendo manifesta contradição a ser sanada.`,
+      pedidos:`Acolhimento dos embargos de declaração
+Sanamento das omissões e contradições apontadas
+Atribuição de efeitos infringentes ao julgado, nos termos do art. 897-A da CLT`
+    },
+  ],
+  civil: [
+    {
+      id:'pet-inicial', title:'Petição Inicial Cível',
+      desc:'Ação indenizatória, obrigação de fazer, cobrança ou direito cível em geral.',
+      tipo:'civil', peca:'peticaoInicial',
+      corpo:`I – DOS FATOS
+
+___ (descreva de forma cronológica os fatos que originaram o litígio — data, evento, tentativas extrajudiciais etc.)
+
+II – DO DIREITO
+
+O direito do Autor encontra amparo no art. ___ do Código Civil (Lei 10.406/02) e no art. ___ do Código de Processo Civil (Lei 13.105/15).
+
+A responsabilidade civil do Réu se configura na presença dos três elementos: conduta ilícita (art. 186 do CC), dano efetivo e nexo de causalidade, nos termos do art. 927 do CC.
+
+II – DO DANO MORAL
+
+___ (se aplicável — descrever a extensão do dano sofrido)`,
+      pedidos:`Citação do Réu para contestar no prazo legal
+Procedência total dos pedidos
+Condenação do Réu ao pagamento de R$ ___ a título de danos materiais
+Condenação do Réu ao pagamento de indenização por danos morais, a ser arbitrada por Vossa Excelência
+Condenação em custas processuais e honorários advocatícios (art. 85 do CPC)`
+    },
+    {
+      id:'contestacao-civil', title:'Contestação Cível',
+      desc:'Defesa do réu com preliminares, impugnação ao mérito e reconvenção.',
+      tipo:'civil', peca:'contestacaoCivel',
+      corpo:`I – DAS PRELIMINARES
+
+1.1 Da prescrição (art. 189 e ss. do CC)
+
+O direito do Autor está prescrito, pois transcorrido o prazo de ___ anos previsto no art. ___ do CC.
+
+1.2 Da ilegitimidade passiva (art. 17 do CPC)
+
+___ (se aplicável)
+
+II – DO MÉRITO
+
+O Réu impugna especificamente os fatos narrados na inicial pelos fundamentos a seguir:
+
+___ (impugnação específica de cada fato e pedido)
+
+Os documentos acostados demonstram claramente que ___, afastando a alegada responsabilidade civil.`,
+      pedidos:`Acolhimento das preliminares arguidas
+Improcedência total dos pedidos do Autor
+Condenação do Autor ao pagamento de custas e honorários advocatícios (art. 85, §2º do CPC)`
+    },
+    {
+      id:'apelacao-civil', title:'Recurso de Apelação Cível',
+      desc:'Recurso contra sentença de primeiro grau perante o Tribunal de Justiça.',
+      tipo:'civil', peca:'apelacaoCivel',
+      corpo:`I – DA TEMPESTIVIDADE E PREPARO
+
+O recurso é tempestivo, interposto no prazo de 15 dias (art. 1.003, §5º, CPC). O preparo foi recolhido conforme comprovante em anexo.
+
+II – DO CABIMENTO
+
+Trata-se de apelação contra sentença proferida às fls. ___, que julgou ___ os pedidos formulados pelo Recorrente.
+
+III – DAS RAZÕES RECURSAIS
+
+3.1 Do error in judicando
+
+A sentença incorreu em equívoco ao ___, porquanto ___. Conforme iterativa jurisprudência do STJ: "___" (REsp ___, Rel. Min. ___, j. ___).
+
+3.2 Da violação ao art. ___ do CC/CPC
+
+___ (fundamentar cada ponto da reforma pretendida)`,
+      pedidos:`Conhecimento e provimento do recurso
+Reforma da sentença no(s) ponto(s) ___ para que ___
+Inversão do ônus da sucumbência`
+    },
+  ],
+  penal: [
+    {
+      id:'habeas-corpus', title:'Habeas Corpus',
+      desc:'Proteção da liberdade de locomoção contra constrangimento ilegal.',
+      tipo:'constitucional', peca:'habeasCorpus',
+      corpo:`I – DO CABIMENTO
+
+O presente writ é cabível nos termos do art. 5º, LXVIII, da Constituição Federal e art. 647 do CPP, porquanto o Paciente sofre constrangimento ilegal em sua liberdade de locomoção.
+
+II – DOS FATOS
+
+O Paciente ___ (qualificação) se encontra preso/ameaçado de prisão em razão de ___ (decisão, flagrante, pronúncia).
+
+III – DO CONSTRANGIMENTO ILEGAL
+
+III.1 Da ausência dos requisitos da prisão preventiva (arts. 312 e 313 do CPP)
+
+Não estão presentes os pressupostos do art. 312 do CPP, quais sejam: garantia da ordem pública, conveniência da instrução criminal ou asseguração da lei penal, pois ___.
+
+III.2 Da ausência de fundamentação idônea
+
+A decisão impugnada carece de fundamentação concreta, em ofensa ao art. 93, IX, da CF/88.`,
+      pedidos:`Concessão da ordem liminarmente, para cessar imediatamente o constrangimento ilegal
+Confirmação da liminar após as informações da autoridade coatora
+Expedição de alvará de soltura em favor do Paciente`
+    },
+    {
+      id:'resp-acusacao', title:'Resposta à Acusação',
+      desc:'Defesa preliminar em processo criminal — prazo de 10 dias após citação.',
+      tipo:'penal', peca:'respostaAcusacao',
+      corpo:`I – DAS CONSIDERAÇÕES INICIAIS
+
+O Acusado ___ foi denunciado pelo Ministério Público pela suposta prática do crime previsto no art. ___ do Código Penal.
+
+II – DAS PRELIMINARES
+
+2.1 Da inépcia formal da denúncia (art. 41 do CPP)
+
+A denúncia não descreve de forma precisa e individualizada a conduta supostamente praticada pelo Acusado, violando o art. 41 do CPP e o princípio da ampla defesa.
+
+III – DO MÉRITO
+
+3.1 Da atipicidade da conduta
+
+___ (demonstrar que o fato não constitui crime ou está acobertado por causa excludente)
+
+3.2 Da ausência de dolo
+
+O Acusado não agiu com dolo ou culpa, porquanto ___.`,
+      pedidos:`Rejeição da denúncia com fundamento no art. 395 do CPP
+Subsidiariamente, absolvição sumária nos termos do art. 397 do CPP
+Produção de todas as provas em Direito admitidas, especialmente prova testemunhal e pericial`
+    },
+  ],
+  constitucional: [
+    {
+      id:'mandado-seguranca', title:'Mandado de Segurança',
+      desc:'Garantia constitucional contra ato ilegal ou abusivo de autoridade pública.',
+      tipo:'constitucional', peca:'mandadoSeguranca',
+      corpo:`I – DA AUTORIDADE COATORA
+
+É autoridade coatora o(a) ___, que praticou o ato impugnado em ___.
+
+II – DO DIREITO LÍQUIDO E CERTO VIOLADO
+
+O Impetrante é titular do direito líquido e certo a ___, consubstanciado no art. ___ da Constituição Federal / Lei ___.
+
+III – DO ATO ILEGAL/ABUSIVO
+
+Em ___, a autoridade coatora praticou o seguinte ato: ___.
+
+O referido ato é ilegal porque ___, e abusivo porque ___, em flagrante violação ao princípio da legalidade (art. 37, caput, da CF) e ao direito do Impetrante.
+
+IV – DA URGÊNCIA / FUMUS BONI IURIS
+
+A aparência do bom direito é evidente diante de ___.
+O perigo na demora decorre de ___, razão pela qual requer-se a liminar.`,
+      pedidos:`Concessão de medida liminar para suspender o ato impugnado até o julgamento definitivo
+Notificação da autoridade coatora para prestação de informações no prazo de 10 dias
+Concessão definitiva da segurança ao final, tornando definitiva a liminar
+Condenação em honorários (art. 25 da Lei 12.016/09 — facultativo)`
+    },
+  ],
+  extrajudicial: [
+    {
+      id:'notificacao-ext', title:'Notificação Extrajudicial',
+      desc:'Comunicação formal exigindo providência, cumprimento ou constituição em mora.',
+      tipo:'extrajudicial', peca:'notificacaoExtrajudicial',
+      corpo:`Pelo presente instrumento particular de NOTIFICAÇÃO EXTRAJUDICIAL, o(a) Notificante ___ (qualificação completa), por intermédio de seu advogado infra-assinado, vem, respeitosamente, NOTIFICAR Vossa Senhoria pelos motivos a seguir:
+
+I – DOS FATOS E FUNDAMENTOS
+
+___ (descreva a obrigação não cumprida, o negócio jurídico ou a situação que deu origem à notificação)
+
+II – DA EXIGÊNCIA
+
+Em razão do exposto, e com fundamento no art. ___ do Código Civil, o Notificante exige que Vossa Senhoria, no prazo de ___ (___ ) dias corridos contados do recebimento desta:
+
+___ (descreva claramente o que se exige — pagamento, devolução, cessação de ato etc.)
+
+III – DA ADVERTÊNCIA LEGAL
+
+O descumprimento desta notificação sujeitará o(a) Notificado(a) às cominações legais cabíveis, incluindo as medidas judiciais necessárias, com cobrança de juros, correção monetária, multa contratual e honorários advocatícios.`,
+      pedidos:``
+    },
+    {
+      id:'contrato-simples', title:'Contrato de Prestação de Serviços',
+      desc:'Instrumento particular para formalizar prestação de serviços entre partes.',
+      tipo:'extrajudicial', peca:'notificacaoExtrajudicial',
+      corpo:`CLÁUSULA 1 – DO OBJETO
+
+O presente contrato tem por objeto a prestação de serviços de ___, conforme especificações acordadas entre as partes.
+
+CLÁUSULA 2 – DO VALOR E FORMA DE PAGAMENTO
+
+Pela prestação dos serviços ora contratados, o Contratante pagará ao Contratado o valor de R$ ___ (___ reais), mediante ___ (à vista / parcelado em ___ vezes de R$ ___), com vencimento em ___.
+
+CLÁUSULA 3 – DO PRAZO
+
+O presente contrato vigorará de ___ a ___, podendo ser prorrogado mediante acordo escrito entre as partes com antecedência mínima de ___ dias.
+
+CLÁUSULA 4 – DAS OBRIGAÇÕES DO CONTRATADO
+
+___ (enumere as obrigações)
+
+CLÁUSULA 5 – DAS OBRIGAÇÕES DO CONTRATANTE
+
+___ (enumere as obrigações)
+
+CLÁUSULA 6 – DA RESCISÃO
+
+O presente contrato poderá ser rescindido por qualquer das partes mediante notificação prévia de ___ (___ ) dias, sem ônus, salvo em caso de descumprimento, que sujeitará a parte infratora ao pagamento de multa equivalente a ___% sobre o valor total do contrato.
+
+CLÁUSULA 7 – DO FORO
+
+As partes elegem o foro da comarca de ___ para dirimir quaisquer controvérsias oriundas do presente instrumento.
+
+E por estarem justos e contratados, firmam o presente em 2 (duas) vias de igual teor e forma, na presença de 2 (duas) testemunhas.`,
+      pedidos:``
+    },
+  ],
+};
+
+var _modelosArea = 'trabalhista';
+var _modelosAbertos = {};
+
+function openModelos() {
+  document.getElementById('modelosOverlay').classList.add('open');
+  document.getElementById('modelosDrawer').classList.add('open');
+  renderModelosBody();
+}
+function closeModelos() {
+  document.getElementById('modelosOverlay').classList.remove('open');
+  document.getElementById('modelosDrawer').classList.remove('open');
+}
+function setModelosArea(area) {
+  _modelosArea = area;
+  renderModelosBody();
+}
+
+function renderModelosBody() {
+  var body = document.getElementById('modelosBody');
+  if (!body) return;
+
+  var areas = [
+    {id:'trabalhista', label:'Trabalhista'},
+    {id:'civil', label:'Civil'},
+    {id:'penal', label:'Penal'},
+    {id:'constitucional', label:'Constitucional'},
+    {id:'extrajudicial', label:'Extrajudicial'},
+  ];
+
+  var tabsHtml = '<div class="modelos-area-tabs">' +
+    areas.map(function(a){
+      return '<button class="modelos-area-tab' + (a.id===_modelosArea?' active':'') +
+        '" onclick="setModelosArea(\''+a.id+'\')">'+a.label+'</button>';
+    }).join('') + '</div>';
+
+  var lista = MODELOS_DB[_modelosArea] || [];
+  var cardsHtml = '';
+  if (!lista.length) {
+    cardsHtml = '<div style="font-size:13px;color:var(--muted);">Nenhum modelo disponível para esta área ainda.</div>';
+  } else {
+    lista.forEach(function(m){
+      var open = _modelosAbertos[m.id];
+      cardsHtml += '<div class="modelo-card">' +
+        '<div class="modelo-card-title">📄 '+m.title+'</div>' +
+        '<div class="modelo-card-desc">'+m.desc+'</div>' +
+        '<div class="modelo-card-actions">' +
+          '<button class="modelo-btn modelo-btn-usar" onclick="usarModelo(\''+m.id+'\')">✓ Usar este modelo</button>' +
+          '<button class="modelo-btn modelo-btn-ver" onclick="togglePreviewModelo(\''+m.id+'\')">'+
+            (open ? '▲ Ocultar' : '▼ Ver prévia')+'</button>' +
+        '</div>' +
+        '<div class="modelo-preview-box'+(open?' open':'')+'" id="prev-'+m.id+'">'+escHtmlModelo(m.corpo.trim())+'</div>' +
+      '</div>';
+    });
+  }
+
+  body.innerHTML = tabsHtml +
+    '<div class="modelos-section-label">'+lista.length+' modelo(s) — clique em "Usar" para preencher o formulário</div>' +
+    cardsHtml;
+}
+
+function escHtmlModelo(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function togglePreviewModelo(id) {
+  _modelosAbertos[id] = !_modelosAbertos[id];
+  renderModelosBody();
+}
+
+function usarModelo(id) {
+  var todos = Object.values(MODELOS_DB).reduce(function(acc,arr){ return acc.concat(arr); }, []);
+  var m = todos.find(function(x){ return x.id===id; });
+  if (!m) return;
+
+  // Definir área e tipo de peça
+  var areaMap = {trabalhista:'trabalhista', civil:'civil', penal:'penal', constitucional:'constitucional', extrajudicial:'extrajudicial'};
+  var area = areaMap[m.tipo] || 'trabalhista';
+  var tabBtn = document.querySelector('.tab-btn[onclick*="\''+area+'\'"]');
+  if (tabBtn) { setArea(area, tabBtn); }
+
+  // Preencher tipo de peça
+  var selectTipo = document.getElementById('selectTipo');
+  if (selectTipo && m.peca) {
+    selectTipo.value = m.peca;
+    if (typeof aplicarConfig === 'function') aplicarConfig(area);
+  }
+
+  // Preencher corpo
+  setTimeout(function(){
+    var corpo = document.getElementById('corpo');
+    if (corpo) corpo.value = m.corpo;
+
+    // Preencher pedidos
+    if (m.pedidos) {
+      var pedidos = document.getElementById('pedidos');
+      if (pedidos) pedidos.value = m.pedidos;
+    }
+
+    closeModelos();
+
+    // Toast
+    var t = document.getElementById('toast');
+    t.textContent = '✓ Modelo "'+m.title+'" carregado!';
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); t.textContent = '✓ Texto copiado!'; }, 3000);
+  }, 150);
+}
+
+/* ══════════════════════════════════════════
+   SUGESTÃO DE BASE LEGAL
+══════════════════════════════════════════ */
+var BASE_LEGAL_DB = {
+  trabalhista: [
+    {lei:'Art. 2º e 3º da CLT', desc:'Conceito de empregador e empregado — requisitos do vínculo empregatício'},
+    {lei:'Art. 7º, I, CF/88', desc:'Proteção contra despedida arbitrária ou sem justa causa'},
+    {lei:'Art. 59 da CLT', desc:'Horas extras — limite de 2h diárias e adicional de 50%'},
+    {lei:'Art. 18 da Lei 8.036/90 (FGTS)', desc:'Multa rescisória de 40% sobre saldo do FGTS'},
+    {lei:'Lei 12.506/11', desc:'Aviso prévio proporcional ao tempo de serviço'},
+    {lei:'Art. 791-A da CLT', desc:'Honorários advocatícios no processo do trabalho'},
+    {lei:'Súmula 331 do TST', desc:'Terceirização lícita e responsabilidade subsidiária'},
+    {lei:'Art. 11 da CLT', desc:'Prescrição bienal para créditos trabalhistas'},
+    {lei:'Art. 7º, XVII, CF/88', desc:'Férias anuais remuneradas com adicional de 1/3'},
+    {lei:'Art. 29 da CLT', desc:'Obrigatoriedade de registro em CTPS'},
+  ],
+  civil: [
+    {lei:'Art. 186 do CC', desc:'Ato ilícito — quem causa dano a outrem fica obrigado a reparar'},
+    {lei:'Art. 927 do CC', desc:'Obrigação de reparar dano causado por ato ilícito'},
+    {lei:'Art. 393 do CC', desc:'Mora e responsabilidade contratual'},
+    {lei:'Art. 475 do CC', desc:'Resolução do contrato por inadimplemento'},
+    {lei:'Art. 85, §2º do CPC', desc:'Honorários advocatícios — entre 10% e 20% sobre o valor da condenação'},
+    {lei:'Art. 300 do CPC', desc:'Tutela de urgência — fumus boni iuris e periculum in mora'},
+    {lei:'Art. 489 do CPC', desc:'Requisitos da sentença — fundamentação adequada'},
+    {lei:'Art. 206, §3º do CC', desc:'Prescrição trienal para pretensão de reparação civil'},
+    {lei:'Art. 422 do CC', desc:'Boa-fé objetiva na execução dos contratos'},
+    {lei:'Art. 944 do CC', desc:'A indenização se mede pela extensão do dano'},
+  ],
+  penal: [
+    {lei:'Art. 312 do CPP', desc:'Prisão preventiva — requisitos: garantia da ordem pública, conveniência da instrução'},
+    {lei:'Art. 5º, LXVIII, CF/88', desc:'Habeas corpus — proteção contra constrangimento ilegal à liberdade'},
+    {lei:'Art. 41 do CPP', desc:'Requisitos da denúncia — individualização da conduta'},
+    {lei:'Art. 395 do CPP', desc:'Rejeição da denúncia — hipóteses de cabimento'},
+    {lei:'Art. 397 do CPP', desc:'Absolvição sumária — causas excludentes'},
+    {lei:'Art. 65 do CP', desc:'Circunstâncias que sempre atenuam a pena'},
+    {lei:'Art. 59 do CP', desc:'Fixação da pena-base — circunstâncias judiciais'},
+    {lei:'Art. 107 do CP', desc:'Extinção da punibilidade — prescrição, anistia, morte do agente'},
+  ],
+  constitucional: [
+    {lei:'Art. 5º, LXIX, CF/88', desc:'Mandado de segurança — direito líquido e certo violado por ato de autoridade'},
+    {lei:'Lei 12.016/09', desc:'Regula o processo do mandado de segurança individual e coletivo'},
+    {lei:'Art. 37, caput, CF/88', desc:'Princípios da Administração Pública: legalidade, impessoalidade, moralidade, publicidade, eficiência'},
+    {lei:'Art. 93, IX, CF/88', desc:'Obrigatoriedade de fundamentação das decisões judiciais e administrativas'},
+    {lei:'Art. 5º, LIV, CF/88', desc:'Devido processo legal'},
+    {lei:'Art. 5º, LV, CF/88', desc:'Contraditório e ampla defesa'},
+  ],
+  extrajudicial: [
+    {lei:'Art. 397 do CC', desc:'Constituição em mora — notificação para obrigação a termo'},
+    {lei:'Art. 408 do CC', desc:'Cláusula penal — multa por descumprimento contratual'},
+    {lei:'Art. 421 do CC', desc:'Função social do contrato'},
+    {lei:'Art. 113 do CC', desc:'Interpretação do negócio jurídico conforme boa-fé'},
+    {lei:'Art. 593 do CC', desc:'Contrato de prestação de serviços'},
+    {lei:'Art. 104 do CC', desc:'Requisitos de validade do negócio jurídico'},
+  ],
+};
+
+function getAreaAtual() {
+  var tab = document.querySelector('.tab-btn.active');
+  if (!tab) return 'trabalhista';
+  var fn = tab.getAttribute('onclick') || '';
+  var m = fn.match(/'([a-z]+)'/);
+  return m ? m[1] : 'trabalhista';
+}
+
+function toggleSugestao(e) {
+  e.stopPropagation();
+  var panel = document.getElementById('sugestaoPanel');
+  if (panel.classList.contains('open')) {
+    panel.classList.remove('open');
+    return;
+  }
+  var area = getAreaAtual();
+  var items = BASE_LEGAL_DB[area] || BASE_LEGAL_DB['civil'];
+  var html = '<div class="sugestao-section">BASE LEGAL — ' + area.toUpperCase() + '</div>';
+  items.forEach(function(item){
+    html += '<div class="sugestao-item" onclick="inserirBaseLegal(\''+escHtmlModelo(item.lei)+'\')">' +
+      '<div class="sugestao-item-lei">'+item.lei+'</div>' +
+      '<div class="sugestao-item-desc">'+item.desc+'</div>' +
+    '</div>';
+  });
+  html += '<div class="sugestao-section" style="margin-top:10px;">OUTROS</div>';
+  html += '<div class="sugestao-item" onclick="openLeis()">' +
+    '<div class="sugestao-item-lei">📜 Abrir buscador de leis</div>' +
+    '<div class="sugestao-item-desc">Pesquisar legislação por palavra-chave</div>' +
+  '</div>';
+  panel.innerHTML = html;
+  panel.classList.add('open');
+}
+
+function inserirBaseLegal(lei) {
+  var corpo = document.getElementById('corpo');
+  if (!corpo) return;
+  var cursor = corpo.selectionStart;
+  var before = corpo.value.substring(0, cursor);
+  var after = corpo.value.substring(cursor);
+  var ins = (before.length && !before.endsWith('\n') ? '\n' : '') + lei + '\n';
+  corpo.value = before + ins + after;
+  corpo.selectionStart = corpo.selectionEnd = cursor + ins.length;
+  corpo.focus();
+  document.getElementById('sugestaoPanel').classList.remove('open');
+}
+
+// Fechar sugestão ao clicar fora
+document.addEventListener('click', function(e){
+  var panel = document.getElementById('sugestaoPanel');
+  if (panel && !panel.contains(e.target) && !e.target.classList.contains('btn-sugestao')) {
+    panel.classList.remove('open');
+  }
+});
+
+</script>
+</body>
+</html>
