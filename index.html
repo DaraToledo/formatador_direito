@@ -1878,8 +1878,8 @@ function copiarTexto() {
    AUTH — Supabase
 ══════════════════════════════════════════ */
 
-const SUPABASE_URL  = 'https://gxevkmmhyhzgktsmzmkn.supabase.co';
-const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd4ZXZrbW1oeWh6Z2t0c216bWtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzODA1OTUsImV4cCI6MjA5MTk1NjU5NX0.iggwIOzgVv4jJ7mI8qbCmG848acY5y4sfO205pfNHKI';
+const SUPABASE_URL  = 'https://yalvowywuurhddlqrfxf.supabase.co';
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlhbHZvd3l3dXVyaGRkbHFyZnhmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5ODAzNDksImV4cCI6MjA5MjU1NjM0OX0.WzoCzBVDJHMZE7D6NSkiu9Enc66d-ytU89c3GiGjDz0';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ── Painel switcher ── */
@@ -1954,9 +1954,10 @@ async function doRegister() {
   // Se confirmação de e-mail estiver desligada no Supabase, já loga
   if (data.session) {
     showAuthSuccess('registerSuccess', '✓ Conta criada! Entrando…');
-    setTimeout(function(){ enterApp({ id: data.user.id, email: data.user.email, nome }); }, 1000);
+    setTimeout(function(){ verificarAcesso(data.user.id, data.user.email, nome); }, 1000);
   } else {
-    showAuthSuccess('registerSuccess', '✓ Conta criada! Verifique seu e-mail para confirmar o cadastro.');
+    // Confirm email ligado — avisa sem mencionar "gratuita"
+    showAuthSuccess('registerSuccess', '✓ Conta criada! Verifique seu e-mail para ativar o acesso.');
   }
 }
 
@@ -1969,7 +1970,7 @@ async function doForgot() {
   btn.textContent = 'Enviando…'; btn.disabled = true;
 
   var { error } = await sb.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
+    redirectTo: 'https://lexformatter.vercel.app'
   });
 
   btn.textContent = 'Enviar link de recuperação'; btn.disabled = false;
