@@ -700,94 +700,78 @@ textarea.short { min-height: 70px; }
 .user-menu-item.danger { color: rgba(240,100,100,0.8); }
 .user-menu-item.danger:hover { background: rgba(180,30,30,0.12); color: #f47070; }
 
-/* Trial banner */
-#trialBanner {
-  background: linear-gradient(90deg, rgba(154,116,32,0.18), rgba(30,58,95,0.2));
-  border-bottom: 1px solid rgba(154,116,32,0.25);
-  padding: 8px 24px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  font-size: 12px; color: var(--gold-light); letter-spacing: 0.04em;
-}
-#trialBanner.hidden { display: none; }
-.trial-cta {
-  background: var(--gold-dim); color: var(--parchment);
-  border: 1px solid var(--gold); border-radius: 4px;
-  padding: 4px 12px; font-size: 11px; font-weight: 700;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  cursor: pointer; white-space: nowrap;
-  transition: background 0.2s;
-}
-.trial-cta:hover { background: var(--gold); }
-
-/* Planos modal */
-#planosModal {
+/* Perfil modal */
+#perfilModal {
   position: fixed; inset: 0; z-index: 10000;
   background: rgba(0,0,0,0.7);
   display: none; align-items: center; justify-content: center;
 }
-#planosModal.open { display: flex; }
-.planos-card {
+#perfilModal.open { display: flex; }
+.perfil-card {
   background: var(--sidebar-mid);
   border: 1px solid var(--gold-dim);
   border-radius: 14px;
   padding: 40px 44px;
-  max-width: 660px; width: 100%;
+  max-width: 460px; width: 100%;
   box-shadow: 0 24px 60px rgba(0,0,0,0.7);
 }
-.planos-title {
+.perfil-title {
   font-family: 'Cormorant Garamond', serif;
-  font-size: 26px; font-weight: 700;
-  color: var(--parchment); text-align: center; margin-bottom: 8px;
+  font-size: 22px; font-weight: 700;
+  color: var(--parchment); text-align: center; margin-bottom: 6px; letter-spacing: 0.04em;
 }
-.planos-sub {
-  font-size: 13px; color: rgba(244,239,228,0.5);
-  text-align: center; margin-bottom: 32px;
+.perfil-sub {
+  font-size: 12px; color: rgba(244,239,228,0.45);
+  text-align: center; margin-bottom: 28px; letter-spacing: 0.08em; text-transform: uppercase;
 }
-.planos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.plano-item {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid var(--border-mid);
-  border-radius: 10px;
-  padding: 22px 20px;
-  position: relative;
-  transition: border-color 0.2s;
+.perfil-section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--gold-light); margin: 20px 0 12px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-dim);
 }
-.plano-item.destaque { border-color: var(--gold); }
-.plano-item.destaque::before {
-  content: 'MAIS POPULAR';
-  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
-  background: var(--gold-dim); color: var(--parchment);
-  border: 1px solid var(--gold);
-  font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
-  padding: 2px 10px; border-radius: 20px;
+.perfil-field { margin-bottom: 14px; }
+.perfil-field label {
+  display: block; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(244,239,228,0.6); margin-bottom: 6px;
 }
-.plano-nome { font-size: 13px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
-.plano-preco { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--parchment); margin-bottom: 4px; }
-.plano-preco span { font-size: 14px; font-weight: 400; color: rgba(244,239,228,0.5); }
-.plano-desc { font-size: 12px; color: rgba(244,239,228,0.5); margin-bottom: 14px; }
-.plano-features { list-style: none; margin-bottom: 18px; }
-.plano-features li { font-size: 13px; color: rgba(244,239,228,0.75); padding: 3px 0; }
-.plano-features li::before { content: '✓ '; color: var(--gold-light); }
-.plano-btn {
-  width: 100%; padding: 9px;
-  border: 1px solid var(--gold-dim); border-radius: 6px;
-  background: transparent; color: var(--gold-light);
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  cursor: pointer; transition: all 0.2s;
+.perfil-field input {
+  width: 100%; background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-mid); border-radius: 6px;
+  padding: 10px 14px; color: var(--parchment);
+  font-family: 'Crimson Pro', serif; font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s; outline: none;
 }
-.plano-btn:hover, .plano-item.destaque .plano-btn { background: var(--gold-dim); color: var(--parchment); border-color: var(--gold); }
-.planos-close {
-  display: block; margin: 24px auto 0;
+.perfil-field input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(154,116,32,0.18); }
+.perfil-field input::placeholder { color: rgba(244,239,228,0.3); }
+.perfil-field input:disabled { opacity: 0.5; cursor: not-allowed; }
+.perfil-btn-row { display: flex; gap: 10px; margin-top: 8px; }
+.perfil-btn {
+  flex: 1; padding: 10px;
+  border-radius: 6px; font-family: 'Cormorant Garamond', serif;
+  font-size: 15px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+}
+.perfil-btn.primary { background: var(--gold-dim); color: var(--parchment); border: 1px solid var(--gold); }
+.perfil-btn.primary:hover { background: var(--gold); box-shadow: 0 4px 16px rgba(154,116,32,0.3); }
+.perfil-btn.secondary { background: transparent; color: rgba(244,239,228,0.6); border: 1px solid var(--border-mid); }
+.perfil-btn.secondary:hover { border-color: var(--gold-light); color: var(--gold-light); }
+.perfil-msg {
+  font-size: 13px; padding: 9px 12px; border-radius: 6px;
+  margin-bottom: 12px; display: none;
+}
+.perfil-msg.success { display: block; background: rgba(30,92,58,0.2); border: 1px solid rgba(30,92,58,0.5); color: #7fca9e; }
+.perfil-msg.error { display: block; background: rgba(180,30,30,0.15); border: 1px solid rgba(180,30,30,0.4); color: #f4a0a0; }
+.perfil-close {
+  display: block; margin: 20px auto 0;
   background: none; border: none;
   color: rgba(244,239,228,0.4); font-size: 13px;
   cursor: pointer; font-family: 'Crimson Pro', serif;
 }
-.planos-close:hover { color: var(--parchment); }
+.perfil-close:hover { color: var(--parchment); }
 @media (max-width: 600px) {
   .auth-card { padding: 32px 24px; }
-  .planos-grid { grid-template-columns: 1fr; }
-  .planos-card { padding: 28px 20px; }
+  .perfil-card { padding: 28px 20px; }
 }
 
 
@@ -958,44 +942,43 @@ textarea.short { min-height: 70px; }
   </div>
 </div>
 
-<!-- ══ TRIAL BANNER ══ -->
-<div id="trialBanner" class="hidden">
-  <span id="trialMsg">🎉 Você está no período de teste gratuito — <strong id="trialDays">7</strong> dias restantes.</span>
-  <button class="trial-cta" onclick="openPlanos()">Ver Planos</button>
-</div>
+<!-- ══ PERFIL MODAL ══ -->
+<div id="perfilModal">
+  <div class="perfil-card">
+    <div class="perfil-title">👤 Meu Perfil</div>
+    <div class="perfil-sub">Gerencie seus dados de acesso</div>
 
-<!-- ══ PLANOS MODAL ══ -->
-<div id="planosModal">
-  <div class="planos-card">
-    <div class="planos-title">Escolha seu Plano</div>
-    <div class="planos-sub">Cancele a qualquer momento. Integração com Supabase em breve.</div>
-    <div class="planos-grid">
-      <div class="plano-item">
-        <div class="plano-nome">Básico</div>
-        <div class="plano-preco">R$ 29<span>/mês</span></div>
-        <div class="plano-desc">Ideal para advogados autônomos</div>
-        <ul class="plano-features">
-          <li>Todas as áreas do Direito</li>
-          <li>50 peças por mês</li>
-          <li>Exportar PDF</li>
-          <li>Suporte por e-mail</li>
-        </ul>
-        <button class="plano-btn" onclick="selectPlan('basico')">Assinar Básico</button>
-      </div>
-      <div class="plano-item destaque">
-        <div class="plano-nome">Pro</div>
-        <div class="plano-preco">R$ 79<span>/mês</span></div>
-        <div class="plano-desc">Para escritórios e equipes</div>
-        <ul class="plano-features">
-          <li>Peças ilimitadas</li>
-          <li>Modelos personalizados</li>
-          <li>Histórico de peças</li>
-          <li>Suporte prioritário</li>
-        </ul>
-        <button class="plano-btn" onclick="selectPlan('pro')">Assinar Pro</button>
-      </div>
+    <div class="perfil-msg" id="perfilMsg"></div>
+
+    <!-- Dados pessoais -->
+    <div class="perfil-section-label">Dados da Conta</div>
+    <div class="perfil-field">
+      <label>Nome completo</label>
+      <input type="text" id="perfilNome" placeholder="Dr. João Silva">
     </div>
-    <button class="planos-close" onclick="closePlanos()">Fechar</button>
+    <div class="perfil-field">
+      <label>E-mail</label>
+      <input type="email" id="perfilEmail" disabled>
+    </div>
+    <div class="perfil-btn-row">
+      <button class="perfil-btn primary" onclick="salvarPerfil()">Salvar dados</button>
+    </div>
+
+    <!-- Alterar senha -->
+    <div class="perfil-section-label">Alterar Senha</div>
+    <div class="perfil-field">
+      <label>Nova senha</label>
+      <input type="password" id="perfilSenhaNova" placeholder="mínimo 6 caracteres">
+    </div>
+    <div class="perfil-field">
+      <label>Confirmar nova senha</label>
+      <input type="password" id="perfilSenhaConfirm" placeholder="repita a nova senha" onkeydown="if(event.key==='Enter')alterarSenha()">
+    </div>
+    <div class="perfil-btn-row">
+      <button class="perfil-btn primary" onclick="alterarSenha()">Alterar senha</button>
+    </div>
+
+    <button class="perfil-close" onclick="closePerfil()">Fechar</button>
   </div>
 </div>
 
@@ -1019,14 +1002,13 @@ textarea.short { min-height: 70px; }
   <div class="user-menu-wrap" id="userMenuWrap" style="display:none">
     <button class="plan-badge" onclick="toggleUserMenu()" id="userBadge">
       <span class="dot"></span>
-      <span id="userBadgeLabel">Gratuito</span>
+      <span id="userBadgeLabel">Minha Conta</span>
     </button>
     <div class="user-menu" id="userMenu">
       <div class="user-menu-header">
         <div class="user-menu-name" id="menuName">–</div>
         <div class="user-menu-email" id="menuEmail">–</div>
       </div>
-      <button class="user-menu-item" onclick="openPlanos();toggleUserMenu()">⭐ Ver Planos</button>
       <button class="user-menu-item" onclick="openPerfil()">👤 Meu Perfil</button>
       <button class="user-menu-item danger" onclick="doLogout()">↩ Sair</button>
     </div>
@@ -1091,7 +1073,7 @@ textarea.short { min-height: 70px; }
     </div>
     <div class="field">
       <label>Número do Processo</label>
-      <input type="text" id="processo" placeholder="0000000-00.0000.0.00.0000">
+      <input type="text" id="processo" placeholder="0000000-00.0000.0.00.0000" maxlength="25" oninput="mascaraProcesso(this)">
     </div>
   </div>
 
@@ -1476,6 +1458,19 @@ function dataAtual() {
   return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
 }
 
+// Máscara CNJ: 0000000-00.0000.0.00.0000
+function mascaraProcesso(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 20);
+  let r = '';
+  if (v.length > 0)  r += v.slice(0, 7);
+  if (v.length > 7)  r += '-' + v.slice(7, 9);
+  if (v.length > 9)  r += '.' + v.slice(9, 13);
+  if (v.length > 13) r += '.' + v.slice(13, 14);
+  if (v.length > 14) r += '.' + v.slice(14, 16);
+  if (v.length > 16) r += '.' + v.slice(16, 20);
+  el.value = r;
+}
+
 function formatarValor(v) {
   if (!v) return '';
   // Normaliza: remove R$, espaços extras
@@ -1743,13 +1738,13 @@ function formatarPeca() {
   // ── Requerimentos Finais
   html += gerarReqFinais();
 
-  // ── Termos
-  html += `<div class="doc-termos"><p class="no-indent" style="text-indent:0">Nestes termos, pede deferimento.</p></div>`;
-
-  // ── Valor da Causa
+  // ── Valor da Causa (antes do fecho — ordem correta)
   if (valor) {
     html += `<div class="doc-valor">Dá-se à causa o valor de <strong>${formatarValor(valor)}</strong>, para fins legais.</div>`;
   }
+
+  // ── Termos (depois do valor)
+  html += `<div class="doc-termos"><p class="no-indent" style="text-indent:0">Nestes termos, pede deferimento.</p></div>`;
 
   // ── Fechamento
   html += `<div class="doc-fechamento">`;
@@ -1895,14 +1890,15 @@ function doForgot() {
   var users = getUsers();
   var user  = users.find(function(u){ return u.email === email; });
   if (!user) { showAuthError('forgotError', 'E-mail não encontrado. Verifique ou crie uma conta.'); return; }
-  showAuthSuccess('forgotSuccess', '✓ Link de recuperação enviado para ' + email + '. Verifique sua caixa de entrada.');
+  // Após integração com Supabase, este botão enviará e-mail real de recuperação.
+  // Por ora, a redefinição de senha é feita em Meu Perfil após login.
+  showAuthSuccess('forgotSuccess', 'Recuperação por e-mail disponível após integração com Supabase. Por ora, entre em contato com o suporte para redefinir sua senha.');
 }
 
 /* ── LOGOUT ── */
 function doLogout() {
   clearSession();
   document.getElementById('userMenuWrap').style.display = 'none';
-  document.getElementById('trialBanner').classList.add('hidden');
   showPanel('panelLogin');
   document.getElementById('authOverlay').classList.remove('hidden');
   closeUserMenu();
@@ -1913,24 +1909,10 @@ function enterApp(session) {
   document.getElementById('authOverlay').classList.add('hidden');
 
   // Preencher menu do usuário
-  var firstName = (session.nome || 'Usuário').split(' ')[0];
   document.getElementById('menuName').textContent = session.nome || 'Usuário';
   document.getElementById('menuEmail').textContent = session.email;
-  document.getElementById('userBadgeLabel').textContent = session.plano === 'pro' ? '⭐ Pro' : session.plano === 'basico' ? '✓ Básico' : 'Gratuito';
+  document.getElementById('userBadgeLabel').textContent = 'Minha Conta';
   document.getElementById('userMenuWrap').style.display = 'flex';
-
-  // Trial banner
-  if (session.plano === 'gratuito') {
-    var trialDays = session.trialDays || 7;
-    var createdAt = new Date(session.createdAt);
-    var now = new Date();
-    var diffDays = Math.floor((now - createdAt) / (1000*60*60*24));
-    var remaining = Math.max(0, trialDays - diffDays);
-    if (remaining < trialDays) {
-      document.getElementById('trialDays').textContent = remaining;
-      document.getElementById('trialBanner').classList.remove('hidden');
-    }
-  }
 }
 
 /* ── USER MENU TOGGLE ── */
@@ -1945,29 +1927,71 @@ document.addEventListener('click', function(e){
   if (wrap && !wrap.contains(e.target)) closeUserMenu();
 });
 
-/* ── PLANOS ── */
-function openPlanos() { document.getElementById('planosModal').classList.add('open'); }
-function closePlanos() { document.getElementById('planosModal').classList.remove('open'); }
-function selectPlan(plan) {
-  /* Para Supabase: integrar Stripe / gateway de pagamento */
-  alert('Em breve: integração de pagamento. Plano escolhido: ' + plan);
-  closePlanos();
-}
+/* ── PLANOS (removido — gerenciado pelo Hotmart) ── */
+function openPlanos() {}
+function closePlanos() {}
 
 /* ── PERFIL ── */
 function openPerfil() {
   closeUserMenu();
   var s = getSession();
   if (!s) return;
-  var novoNome = prompt('Seu nome:', s.nome);
-  if (novoNome && novoNome.trim()) {
-    var users = getUsers();
-    var idx = users.findIndex(function(u){ return u.id === s.id; });
-    if (idx > -1) { users[idx].nome = novoNome.trim(); saveUsers(users); }
-    s.nome = novoNome.trim(); saveSession(s);
-    document.getElementById('menuName').textContent = s.nome;
-  }
+  document.getElementById('perfilNome').value = s.nome || '';
+  document.getElementById('perfilEmail').value = s.email || '';
+  document.getElementById('perfilSenhaNova').value = '';
+  document.getElementById('perfilSenhaConfirm').value = '';
+  var msg = document.getElementById('perfilMsg');
+  msg.className = 'perfil-msg';
+  msg.textContent = '';
+  document.getElementById('perfilModal').classList.add('open');
 }
+
+function closePerfil() {
+  document.getElementById('perfilModal').classList.remove('open');
+}
+
+function showPerfilMsg(text, type) {
+  var msg = document.getElementById('perfilMsg');
+  msg.textContent = text;
+  msg.className = 'perfil-msg ' + type;
+  setTimeout(function(){ msg.className = 'perfil-msg'; msg.textContent = ''; }, 3500);
+}
+
+function salvarPerfil() {
+  var novoNome = document.getElementById('perfilNome').value.trim();
+  if (!novoNome) { showPerfilMsg('Por favor, informe seu nome.', 'error'); return; }
+  var s = getSession();
+  if (!s) return;
+  var users = getUsers();
+  var idx = users.findIndex(function(u){ return u.id === s.id; });
+  if (idx > -1) { users[idx].nome = novoNome; saveUsers(users); }
+  s.nome = novoNome; saveSession(s);
+  document.getElementById('menuName').textContent = novoNome;
+  showPerfilMsg('✓ Nome atualizado com sucesso!', 'success');
+}
+
+function alterarSenha() {
+  var nova = document.getElementById('perfilSenhaNova').value;
+  var confirm = document.getElementById('perfilSenhaConfirm').value;
+  if (!nova || nova.length < 6) { showPerfilMsg('A senha deve ter pelo menos 6 caracteres.', 'error'); return; }
+  if (nova !== confirm) { showPerfilMsg('As senhas não conferem.', 'error'); return; }
+  var s = getSession();
+  if (!s) return;
+  var users = getUsers();
+  var idx = users.findIndex(function(u){ return u.id === s.id; });
+  if (idx > -1) {
+    users[idx].pass = btoa(nova); // mantém consistência com o sistema de login
+    saveUsers(users);
+  }
+  document.getElementById('perfilSenhaNova').value = '';
+  document.getElementById('perfilSenhaConfirm').value = '';
+  showPerfilMsg('✓ Senha alterada com sucesso!', 'success');
+}
+
+// Fechar perfil ao clicar fora
+document.getElementById('perfilModal').addEventListener('click', function(e){
+  if (e.target === this) closePerfil();
+});
 
 /* ── AUTO-LOGIN na abertura ── */
 (function() {
@@ -2082,42 +2106,126 @@ function exportarDOCX() {
 
   try {
     var paragraphs = [];
-    var nodes = doc.querySelectorAll('p, .doc-section-title, .doc-tipo-acao, .doc-qualificacao, .doc-em-face, .doc-enderecamento, .doc-local-data, .doc-advogado, .doc-oab, .doc-valor, .doc-termos p, .doc-assinatura-line > div');
+    var twip = function(cm) { return Math.round(cm * 567); };
 
-    var twip = function(cm) { return Math.round(cm * 567); }; // 1cm = 567 twips
-
-    nodes.forEach(function(node) {
-      var text = node.innerText || node.textContent || '';
-      text = text.trim();
+    // Percorre todos os nós filhos do documento em ordem correta
+    function processNode(node) {
+      if (!node) return;
+      var tag = (node.tagName || '').toLowerCase();
+      var cls = node.className || '';
+      var text = (node.innerText || node.textContent || '').trim();
       if (!text) return;
 
-      var isTitle = node.classList.contains('doc-section-title') || node.classList.contains('doc-tipo-acao');
-      var isCenter = node.classList.contains('doc-enderecamento') || node.classList.contains('doc-local-data') || node.classList.contains('doc-advogado') || node.classList.contains('doc-oab');
-      var isRight = node.classList.contains('doc-local-data');
+      // Título de seção (caixa alta, negrito, centralizado, com linha)
+      if (cls.includes('doc-section-title') || cls.includes('doc-tipo-acao')) {
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text.toUpperCase(), bold: true, size: 26, font: 'Times New Roman' })],
+          alignment: docx.AlignmentType.CENTER,
+          spacing: { before: 280, after: 160, line: 360, lineRule: docx.LineRuleType.AUTO },
+          border: {
+            top: { style: docx.BorderStyle.SINGLE, size: 6, space: 4, color: '111111' },
+            bottom: { style: docx.BorderStyle.SINGLE, size: 6, space: 4, color: '111111' },
+          },
+        }));
+        return;
+      }
 
-      var alignment = isTitle ? docx.AlignmentType.CENTER
-                    : isRight ? docx.AlignmentType.RIGHT
-                    : isCenter ? docx.AlignmentType.CENTER
-                    : docx.AlignmentType.JUSTIFIED;
+      // Endereçamento (maiúsculas, negrito, justificado)
+      if (cls.includes('doc-enderecamento')) {
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text, bold: true, size: 24, font: 'Times New Roman', allCaps: true })],
+          alignment: docx.AlignmentType.JUSTIFIED,
+          spacing: { after: 200, line: 360, lineRule: docx.LineRuleType.AUTO },
+        }));
+        return;
+      }
 
-      var indent = (!isTitle && !isCenter && !isRight && node.tagName === 'P')
-        ? { firstLine: twip(2.5) }
-        : {};
+      // Qualificação e Em face de (recuo, justificado)
+      if (cls.includes('doc-qualificacao') || cls.includes('doc-em-face') || cls.includes('doc-pre-section')) {
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text, size: 24, font: 'Times New Roman' })],
+          alignment: docx.AlignmentType.JUSTIFIED,
+          indent: { firstLine: twip(2.5) },
+          spacing: { after: 120, line: 360, lineRule: docx.LineRuleType.AUTO },
+        }));
+        return;
+      }
 
-      paragraphs.push(new docx.Paragraph({
-        children: [
-          new docx.TextRun({
-            text: text,
-            bold: isTitle,
-            size: isTitle ? 26 : 24, // 13pt títulos, 12pt corpo (em half-points)
-            font: 'Times New Roman',
-          })
-        ],
-        alignment: alignment,
-        indent: indent,
-        spacing: { line: 360, lineRule: docx.LineRuleType.AUTO, after: isTitle ? 120 : 60 },
-      }));
-    });
+      // Local e data (direita)
+      if (cls.includes('doc-local-data')) {
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text, size: 24, font: 'Times New Roman' })],
+          alignment: docx.AlignmentType.RIGHT,
+          spacing: { before: 560, after: 560, line: 360, lineRule: docx.LineRuleType.AUTO },
+        }));
+        return;
+      }
+
+      // Advogado / OAB (centralizado)
+      if (cls.includes('doc-advogado') || cls.includes('doc-oab')) {
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text, bold: cls.includes('doc-advogado'), size: 24, font: 'Times New Roman' })],
+          alignment: docx.AlignmentType.CENTER,
+          spacing: { after: 60, line: 360, lineRule: docx.LineRuleType.AUTO },
+        }));
+        return;
+      }
+
+      // Valor da causa
+      if (cls.includes('doc-valor')) {
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text, size: 24, font: 'Times New Roman' })],
+          alignment: docx.AlignmentType.JUSTIFIED,
+          spacing: { before: 200, after: 120, line: 360, lineRule: docx.LineRuleType.AUTO },
+        }));
+        return;
+      }
+
+      // Parágrafo <p> — com recuo padrão
+      if (tag === 'p') {
+        var noIndent = cls.includes('no-indent');
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text, size: 24, font: 'Times New Roman' })],
+          alignment: docx.AlignmentType.JUSTIFIED,
+          indent: noIndent ? {} : { firstLine: twip(2.5) },
+          spacing: { after: 80, line: 360, lineRule: docx.LineRuleType.AUTO },
+        }));
+        return;
+      }
+
+      // Alíneas
+      if (cls.includes('doc-alineas')) {
+        node.querySelectorAll('.alinea').forEach(function(al) {
+          var alText = (al.innerText || al.textContent || '').trim();
+          paragraphs.push(new docx.Paragraph({
+            children: [new docx.TextRun({ text: alText, size: 24, font: 'Times New Roman' })],
+            alignment: docx.AlignmentType.JUSTIFIED,
+            indent: { left: twip(2.5) },
+            spacing: { after: 60, line: 360, lineRule: docx.LineRuleType.AUTO },
+          }));
+        });
+        return;
+      }
+
+      // Item de pedido <li>
+      if (tag === 'li') {
+        paragraphs.push(new docx.Paragraph({
+          children: [new docx.TextRun({ text: text, size: 24, font: 'Times New Roman' })],
+          alignment: docx.AlignmentType.JUSTIFIED,
+          indent: { left: twip(3.5) },
+          spacing: { after: 60, line: 360, lineRule: docx.LineRuleType.AUTO },
+          bullet: { level: 0 },
+        }));
+        return;
+      }
+
+      // Containers — processar filhos recursivamente
+      if (node.children && node.children.length > 0) {
+        Array.from(node.children).forEach(processNode);
+      }
+    }
+
+    Array.from(doc.children).forEach(processNode);
 
     if (paragraphs.length === 0) {
       btn.disabled = false;
@@ -2694,32 +2802,35 @@ function usarModelo(id) {
   if (!m) return;
 
   // Definir área e tipo de peça
-  var areaMap = {trabalhista:'trabalhista', civil:'civil', penal:'penal', constitucional:'constitucional', extrajudicial:'extrajudicial'};
-  var area = areaMap[m.tipo] || 'trabalhista';
+  var area = m.tipo || 'trabalhista';
   var tabBtn = document.querySelector('.tab-btn[onclick*="\''+area+'\'"]');
   if (tabBtn) { setArea(area, tabBtn); }
 
-  // Preencher tipo de peça
-  var selectTipo = document.getElementById('selectTipo');
+  // Preencher tipo de peça (id correto é tipoPeca)
+  var selectTipo = document.getElementById('tipoPeca');
   if (selectTipo && m.peca) {
     selectTipo.value = m.peca;
     if (typeof aplicarConfig === 'function') aplicarConfig(area);
   }
 
-  // Preencher corpo
   setTimeout(function(){
+    // Corpo e pedidos
     var corpo = document.getElementById('corpo');
-    if (corpo) corpo.value = m.corpo;
+    if (corpo && m.corpo) corpo.value = m.corpo;
 
-    // Preencher pedidos
-    if (m.pedidos) {
-      var pedidos = document.getElementById('pedidos');
-      if (pedidos) pedidos.value = m.pedidos;
-    }
+    var pedidos = document.getElementById('pedidos');
+    if (pedidos && m.pedidos) pedidos.value = m.pedidos;
+
+    // Juízo sugerido (só preenche se estiver vazio)
+    var juizo = document.getElementById('juizo');
+    if (juizo && m.juizo && !juizo.value) juizo.value = m.juizo;
+
+    // Valor sugerido (só preenche se estiver vazio)
+    var valor = document.getElementById('valor');
+    if (valor && m.valor && !valor.value) valor.value = m.valor;
 
     closeModelos();
 
-    // Toast
     var t = document.getElementById('toast');
     t.textContent = '✓ Modelo "'+m.title+'" carregado!';
     t.classList.add('show');
