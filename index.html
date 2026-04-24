@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Formatador de Peças Jurídicas</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --ink: #0f0d0b;
@@ -500,6 +501,68 @@ textarea.short { min-height: 70px; }
 }
 #authOverlay.hidden { display: none; }
 
+/* ══════════════════════════════════════
+   ACESSO BLOQUEADO (sem assinatura ativa)
+══════════════════════════════════════ */
+#bloqueioOverlay {
+  position: fixed; inset: 0; z-index: 9998;
+  background: rgba(10,14,20,0.96);
+  display: none; align-items: center; justify-content: center;
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+#bloqueioOverlay.open { display: flex; }
+.bloqueio-card {
+  background: var(--sidebar-mid);
+  border: 1px solid var(--gold-dim);
+  border-radius: 14px;
+  padding: 48px 52px;
+  max-width: 480px; width: 100%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+  text-align: center;
+}
+.bloqueio-icon { font-size: 48px; margin-bottom: 16px; }
+.bloqueio-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--parchment); margin-bottom: 10px; letter-spacing: 0.04em;
+}
+.bloqueio-sub {
+  font-size: 14px; color: rgba(244,239,228,0.55);
+  line-height: 1.7; margin-bottom: 32px;
+}
+.bloqueio-preco {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px; font-weight: 700;
+  color: var(--gold-light); margin-bottom: 4px;
+}
+.bloqueio-preco span { font-size: 16px; font-weight: 400; color: rgba(244,239,228,0.4); }
+.bloqueio-features {
+  list-style: none; margin: 16px 0 28px; text-align: left;
+  display: inline-block;
+}
+.bloqueio-features li {
+  font-size: 14px; color: rgba(244,239,228,0.75);
+  padding: 4px 0;
+}
+.bloqueio-features li::before { content: '✓ '; color: var(--gold-light); font-weight: 700; }
+.bloqueio-btn {
+  display: block; width: 100%;
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold-light));
+  color: #0f0d0b; border: none; border-radius: 8px;
+  padding: 14px; font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 700; letter-spacing: 0.06em;
+  cursor: pointer; text-decoration: none;
+  transition: opacity 0.2s; margin-bottom: 12px;
+}
+.bloqueio-btn:hover { opacity: 0.88; }
+.bloqueio-sair {
+  background: none; border: none;
+  color: rgba(244,239,228,0.35); font-size: 13px;
+  cursor: pointer; font-family: 'Crimson Pro', serif;
+  margin-top: 8px;
+}
+.bloqueio-sair:hover { color: rgba(244,239,228,0.7); }
+
 .auth-card {
   background: var(--sidebar-mid);
   border: 1px solid var(--gold-dim);
@@ -889,7 +952,7 @@ textarea.short { min-height: 70px; }
       <button class="auth-btn" onclick="doLogin()">Entrar</button>
       <div class="auth-divider">ou</div>
       <div class="auth-link-row">
-        Não tem conta? <button class="auth-link" onclick="showPanel('panelRegister')">Criar conta gratuita</button>
+        Não tem conta? <button class="auth-link" onclick="showPanel('panelRegister')">Criar conta</button>
       </div>
       <div class="auth-link-row" style="margin-top:8px">
         <button class="auth-link" onclick="showPanel('panelForgot')">Esqueci minha senha</button>
@@ -916,7 +979,7 @@ textarea.short { min-height: 70px; }
         <label>Confirmar senha</label>
         <input type="password" id="regPass2" placeholder="repita a senha" onkeydown="if(event.key==='Enter')doRegister()">
       </div>
-      <button class="auth-btn" onclick="doRegister()">Criar Conta Gratuita</button>
+      <button class="auth-btn" onclick="doRegister()">Criar Conta</button>
       <div class="auth-link-row" style="margin-top:16px">
         Já tem conta? <button class="auth-link" onclick="showPanel('panelLogin')">Entrar</button>
       </div>
@@ -979,6 +1042,29 @@ textarea.short { min-height: 70px; }
     </div>
 
     <button class="perfil-close" onclick="closePerfil()">Fechar</button>
+  </div>
+</div>
+
+<!-- ══ ACESSO BLOQUEADO ══ -->
+<div id="bloqueioOverlay">
+  <div class="bloqueio-card">
+    <div class="bloqueio-icon">⚖️</div>
+    <div class="bloqueio-title">Acesso Exclusivo para Assinantes</div>
+    <div class="bloqueio-sub">
+      Para usar o Lex Formatter você precisa de uma assinatura ativa.<br>
+      Cancele quando quiser, sem fidelidade.
+    </div>
+    <div class="bloqueio-preco">R$ 79<span>/mês</span></div>
+    <ul class="bloqueio-features">
+      <li>Todas as áreas do Direito</li>
+      <li>Peças ilimitadas</li>
+      <li>Exportar PDF e DOCX</li>
+      <li>Modelos prontos por área</li>
+      <li>Formatação padrão tribunal</li>
+    </ul>
+    <a id="btnAssinar" href="#" target="_blank" class="bloqueio-btn">Assinar agora →</a>
+    <br>
+    <button class="bloqueio-sair" onclick="doLogout()">Sair da conta</button>
   </div>
 </div>
 
@@ -1789,25 +1875,12 @@ function copiarTexto() {
 
 
 /* ══════════════════════════════════════════
-   AUTH — Sistema de Login
-   Preparado para integração com Supabase:
-   substituir as funções doLogin / doRegister /
-   doForgot / doLogout pelo SDK @supabase/supabase-js
+   AUTH — Supabase
 ══════════════════════════════════════════ */
 
-/* ── Simulação de banco em memória (substituir por Supabase) ── */
-const AUTH_KEY = 'lex_users';
-const SESSION_KEY = 'lex_session';
-
-function getUsers() {
-  try { return JSON.parse(localStorage.getItem(AUTH_KEY) || '[]'); } catch(e) { return []; }
-}
-function saveUsers(u) { localStorage.setItem(AUTH_KEY, JSON.stringify(u)); }
-function getSession() {
-  try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch(e) { return null; }
-}
-function saveSession(s) { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
-function clearSession() { localStorage.removeItem(SESSION_KEY); }
+const SUPABASE_URL  = 'https://gxevkmmhyhzgktsmzmkn.supabase.co';
+const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd4ZXZrbW1oeWh6Z2t0c216bWtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzODA1OTUsImV4cCI6MjA5MTk1NjU5NX0.iggwIOzgVv4jJ7mI8qbCmG848acY5y4sfO205pfNHKI';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ── Painel switcher ── */
 function showPanel(id) {
@@ -1817,7 +1890,6 @@ function showPanel(id) {
     var el = document.getElementById(eid); if(el){ el.classList.remove('show'); el.textContent = ''; }
   });
 }
-
 function showAuthError(id, msg) {
   var el = document.getElementById(id);
   el.textContent = msg; el.classList.add('show');
@@ -1827,25 +1899,31 @@ function showAuthSuccess(id, msg) {
   el.textContent = msg; el.classList.add('show');
 }
 
-/* ── LOGIN ──
-   Para Supabase: supabase.auth.signInWithPassword({ email, password }) */
-function doLogin() {
+/* ── LOGIN ── */
+async function doLogin() {
   var email = document.getElementById('loginEmail').value.trim().toLowerCase();
   var pass  = document.getElementById('loginPass').value;
   if (!email || !pass) { showAuthError('loginError', 'Preencha e-mail e senha.'); return; }
 
-  var users = getUsers();
-  var user  = users.find(function(u){ return u.email === email && u.pass === btoa(pass); });
-  if (!user) { showAuthError('loginError', 'E-mail ou senha incorretos.'); return; }
+  var btn = document.querySelector('#panelLogin .auth-btn');
+  btn.textContent = 'Entrando…'; btn.disabled = true;
 
-  var session = { id: user.id, email: user.email, nome: user.nome, plano: user.plano, createdAt: user.createdAt };
-  saveSession(session);
-  enterApp(session);
+  var { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+
+  btn.textContent = 'Entrar'; btn.disabled = false;
+
+  if (error) {
+    var msg = error.message.includes('Invalid') ? 'E-mail ou senha incorretos.' : error.message;
+    showAuthError('loginError', msg);
+    return;
+  }
+
+  var nome = data.user.user_metadata?.nome || data.user.email.split('@')[0];
+  enterApp({ id: data.user.id, email: data.user.email, nome });
 }
 
-/* ── CADASTRO ──
-   Para Supabase: supabase.auth.signUp({ email, password }) + salvar nome na tabela profiles */
-function doRegister() {
+/* ── CADASTRO ── */
+async function doRegister() {
   var nome  = document.getElementById('regNome').value.trim();
   var email = document.getElementById('regEmail').value.trim().toLowerCase();
   var pass  = document.getElementById('regPass').value;
@@ -1856,48 +1934,53 @@ function doRegister() {
   if (pass.length < 6) { showAuthError('registerError', 'A senha deve ter pelo menos 6 caracteres.'); return; }
   if (pass !== pass2) { showAuthError('registerError', 'As senhas não coincidem.'); return; }
 
-  var users = getUsers();
-  if (users.find(function(u){ return u.email === email; })) {
-    showAuthError('registerError', 'Este e-mail já está cadastrado. Faça login.'); return;
+  var btn = document.querySelector('#panelRegister .auth-btn');
+  btn.textContent = 'Criando conta…'; btn.disabled = true;
+
+  var { data, error } = await sb.auth.signUp({
+    email,
+    password: pass,
+    options: { data: { nome } }
+  });
+
+  btn.textContent = 'Criar Conta Gratuita'; btn.disabled = false;
+
+  if (error) {
+    var msg = error.message.includes('already') ? 'Este e-mail já está cadastrado. Faça login.' : error.message;
+    showAuthError('registerError', msg);
+    return;
   }
 
-  var now = new Date().toISOString();
-  var newUser = {
-    id: 'u_' + Date.now(),
-    nome: nome,
-    email: email,
-    pass: btoa(pass),
-    plano: 'gratuito',
-    createdAt: now,
-    trialDays: 7
-  };
-  users.push(newUser);
-  saveUsers(users);
-
-  showAuthSuccess('registerSuccess', '✓ Conta criada! Entrando automaticamente…');
-  setTimeout(function(){
-    var session = { id: newUser.id, email: newUser.email, nome: newUser.nome, plano: newUser.plano, createdAt: newUser.createdAt, trialDays: newUser.trialDays };
-    saveSession(session);
-    enterApp(session);
-  }, 1200);
+  // Se confirmação de e-mail estiver desligada no Supabase, já loga
+  if (data.session) {
+    showAuthSuccess('registerSuccess', '✓ Conta criada! Entrando…');
+    setTimeout(function(){ enterApp({ id: data.user.id, email: data.user.email, nome }); }, 1000);
+  } else {
+    showAuthSuccess('registerSuccess', '✓ Conta criada! Verifique seu e-mail para confirmar o cadastro.');
+  }
 }
 
-/* ── RECUPERAR SENHA ──
-   Para Supabase: supabase.auth.resetPasswordForEmail(email) */
-function doForgot() {
+/* ── RECUPERAR SENHA ── */
+async function doForgot() {
   var email = document.getElementById('forgotEmail').value.trim().toLowerCase();
   if (!email) { showAuthError('forgotError', 'Informe seu e-mail.'); return; }
-  var users = getUsers();
-  var user  = users.find(function(u){ return u.email === email; });
-  if (!user) { showAuthError('forgotError', 'E-mail não encontrado. Verifique ou crie uma conta.'); return; }
-  // Após integração com Supabase, este botão enviará e-mail real de recuperação.
-  // Por ora, a redefinição de senha é feita em Meu Perfil após login.
-  showAuthSuccess('forgotSuccess', 'Recuperação por e-mail disponível após integração com Supabase. Por ora, entre em contato com o suporte para redefinir sua senha.');
+
+  var btn = document.querySelector('#panelForgot .auth-btn');
+  btn.textContent = 'Enviando…'; btn.disabled = true;
+
+  var { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  btn.textContent = 'Enviar link de recuperação'; btn.disabled = false;
+
+  if (error) { showAuthError('forgotError', error.message); return; }
+  showAuthSuccess('forgotSuccess', '✓ Link de recuperação enviado para ' + email + '. Verifique sua caixa de entrada.');
 }
 
 /* ── LOGOUT ── */
-function doLogout() {
-  clearSession();
+async function doLogout() {
+  await sb.auth.signOut();
   document.getElementById('userMenuWrap').style.display = 'none';
   showPanel('panelLogin');
   document.getElementById('authOverlay').classList.remove('hidden');
@@ -1907,12 +1990,41 @@ function doLogout() {
 /* ── ENTRAR NO APP ── */
 function enterApp(session) {
   document.getElementById('authOverlay').classList.add('hidden');
-
-  // Preencher menu do usuário
   document.getElementById('menuName').textContent = session.nome || 'Usuário';
   document.getElementById('menuEmail').textContent = session.email;
   document.getElementById('userBadgeLabel').textContent = 'Minha Conta';
   document.getElementById('userMenuWrap').style.display = 'flex';
+}
+
+/* ── VERIFICAR ASSINATURA ── */
+async function verificarAcesso(userId, email, nome) {
+  try {
+    const { data, error } = await sb
+      .from('profiles')
+      .select('ativo, plan')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      // Profile ainda não criado (trigger pode ter atrasado) — tenta novamente em 1s
+      setTimeout(() => verificarAcesso(userId, email, nome), 1000);
+      return;
+    }
+
+    enterApp({ id: userId, email, nome });
+
+    if (data.ativo) {
+      // Acesso liberado
+      document.getElementById('bloqueioOverlay').classList.remove('open');
+    } else {
+      // Sem assinatura ativa — mostra bloqueio
+      document.getElementById('bloqueioOverlay').classList.add('open');
+    }
+  } catch(e) {
+    console.error('Erro ao verificar acesso:', e);
+    enterApp({ id: userId, email, nome });
+    document.getElementById('bloqueioOverlay').classList.add('open');
+  }
 }
 
 /* ── USER MENU TOGGLE ── */
@@ -1927,23 +2039,24 @@ document.addEventListener('click', function(e){
   if (wrap && !wrap.contains(e.target)) closeUserMenu();
 });
 
-/* ── PLANOS (removido — gerenciado pelo Hotmart) ── */
+/* ── PLANOS (gerenciado pelo Hotmart) ── */
 function openPlanos() {}
 function closePlanos() {}
 
 /* ── PERFIL ── */
 function openPerfil() {
   closeUserMenu();
-  var s = getSession();
-  if (!s) return;
-  document.getElementById('perfilNome').value = s.nome || '';
-  document.getElementById('perfilEmail').value = s.email || '';
-  document.getElementById('perfilSenhaNova').value = '';
-  document.getElementById('perfilSenhaConfirm').value = '';
-  var msg = document.getElementById('perfilMsg');
-  msg.className = 'perfil-msg';
-  msg.textContent = '';
-  document.getElementById('perfilModal').classList.add('open');
+  sb.auth.getUser().then(function({ data }) {
+    if (!data.user) return;
+    var nome = data.user.user_metadata?.nome || '';
+    document.getElementById('perfilNome').value = nome;
+    document.getElementById('perfilEmail').value = data.user.email || '';
+    document.getElementById('perfilSenhaNova').value = '';
+    document.getElementById('perfilSenhaConfirm').value = '';
+    var msg = document.getElementById('perfilMsg');
+    msg.className = 'perfil-msg'; msg.textContent = '';
+    document.getElementById('perfilModal').classList.add('open');
+  });
 }
 
 function closePerfil() {
@@ -1957,32 +2070,26 @@ function showPerfilMsg(text, type) {
   setTimeout(function(){ msg.className = 'perfil-msg'; msg.textContent = ''; }, 3500);
 }
 
-function salvarPerfil() {
+async function salvarPerfil() {
   var novoNome = document.getElementById('perfilNome').value.trim();
   if (!novoNome) { showPerfilMsg('Por favor, informe seu nome.', 'error'); return; }
-  var s = getSession();
-  if (!s) return;
-  var users = getUsers();
-  var idx = users.findIndex(function(u){ return u.id === s.id; });
-  if (idx > -1) { users[idx].nome = novoNome; saveUsers(users); }
-  s.nome = novoNome; saveSession(s);
+
+  var { error } = await sb.auth.updateUser({ data: { nome: novoNome } });
+  if (error) { showPerfilMsg('Erro ao salvar: ' + error.message, 'error'); return; }
+
   document.getElementById('menuName').textContent = novoNome;
   showPerfilMsg('✓ Nome atualizado com sucesso!', 'success');
 }
 
-function alterarSenha() {
+async function alterarSenha() {
   var nova = document.getElementById('perfilSenhaNova').value;
   var confirm = document.getElementById('perfilSenhaConfirm').value;
   if (!nova || nova.length < 6) { showPerfilMsg('A senha deve ter pelo menos 6 caracteres.', 'error'); return; }
   if (nova !== confirm) { showPerfilMsg('As senhas não conferem.', 'error'); return; }
-  var s = getSession();
-  if (!s) return;
-  var users = getUsers();
-  var idx = users.findIndex(function(u){ return u.id === s.id; });
-  if (idx > -1) {
-    users[idx].pass = btoa(nova); // mantém consistência com o sistema de login
-    saveUsers(users);
-  }
+
+  var { error } = await sb.auth.updateUser({ password: nova });
+  if (error) { showPerfilMsg('Erro ao alterar senha: ' + error.message, 'error'); return; }
+
   document.getElementById('perfilSenhaNova').value = '';
   document.getElementById('perfilSenhaConfirm').value = '';
   showPerfilMsg('✓ Senha alterada com sucesso!', 'success');
@@ -1993,13 +2100,18 @@ document.getElementById('perfilModal').addEventListener('click', function(e){
   if (e.target === this) closePerfil();
 });
 
-/* ── AUTO-LOGIN na abertura ── */
-(function() {
-  var session = getSession();
-  if (session) {
-    enterApp(session);
+/* ── AUTO-LOGIN: escuta sessão do Supabase ── */
+sb.auth.onAuthStateChange(function(event, session) {
+  if (session && session.user) {
+    var nome = session.user.user_metadata?.nome || session.user.email.split('@')[0];
+    verificarAcesso(session.user.id, session.user.email, nome);
+  } else if (event === 'SIGNED_OUT') {
+    document.getElementById('userMenuWrap').style.display = 'none';
+    document.getElementById('bloqueioOverlay').classList.remove('open');
+    document.getElementById('authOverlay').classList.remove('hidden');
+    showPanel('panelLogin');
   }
-})();
+});
 
 /* ══ INIT ══ */
 aplicarConfig('trabalhista');
